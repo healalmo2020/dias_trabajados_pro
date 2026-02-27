@@ -1,11 +1,42 @@
 import 'package:flutter/material.dart';
 import '../../../core/widgets/main_bottom_nav.dart';
+import '../../../database/local_database.dart';
+import '../../onboarding/contacts_prompt_page.dart';
+import '../../contacts/data/contacts_repository.dart';
 import '../../statistics/presentation/statistics_page.dart';
 import '../../work_days/presentation/history_page.dart';
 import '../../work_days/presentation/work_day_list_page.dart';
 
-class SettingsPage extends StatelessWidget {
+class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
+
+  @override
+  State<SettingsPage> createState() => _SettingsPageState();
+}
+
+class _SettingsPageState extends State<SettingsPage> {
+  final _db = LocalDatabase();
+  final _contactsRepo = ContactsRepositoryImpl();
+
+  String _selectedLanguage = 'Español';
+  int _contactsCount = 0;
+  int _daysCount = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadCounts();
+  }
+
+  Future<void> _loadCounts() async {
+    final contacts = await _contactsRepo.getContacts();
+    final days = await _db.getWorkDaysCount();
+    if (!mounted) return;
+    setState(() {
+      _contactsCount = contacts.fold((l) => 0, (r) => r.length);
+      _daysCount = days;
+    });
+  }
 
   void _onNavTap(BuildContext context, int index) {
     if (index == 3) return;
@@ -20,35 +51,177 @@ class SettingsPage extends StatelessWidget {
     Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const WorkDayHistoryPage()));
   }
 
+  Future<void> _clearAllData() async {
+    final ok = await showDialog<bool>(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            title: const Text('Clear All Data'),
+            content: const Text('Esta acción eliminará contactos y días trabajados. ¿Deseas continuar?'),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
+              TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Eliminar')),
+            ],
+          ),
+        ) ??
+        false;
+
+    if (!ok) return;
+    final db = await _db.database;
+    await db.delete('work_days');
+    await db.delete('contacts');
+    if (!mounted) return;
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute(builder: (_) => const ContactsPromptPage()),
+      (route) => false,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Ajustes')),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: const [
-          ListTile(
-            leading: Icon(Icons.palette_outlined),
-            title: Text('Tema'),
-            subtitle: Text('Próximamente'),
-          ),
-          Divider(height: 1),
-          ListTile(
-            leading: Icon(Icons.download_outlined),
-            title: Text('Exportar datos'),
-            subtitle: Text('Próximamente'),
-          ),
-          Divider(height: 1),
-          ListTile(
-            leading: Icon(Icons.info_outline),
-            title: Text('Acerca de la app'),
-            subtitle: Text('Control de Jornadas'),
-          ),
-        ],
+      backgroundColor: const Color(0xFF05071C),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 18),
+          children: [
+            const Text(
+              'Ajustes',
+              style: TextStyle(color: Colors.white, fontSize: 50, fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: 10),
+            const Divider(color: Color(0xFF262A4E), height: 1),
+            const SizedBox(height: 14),
+            _SettingsBlock(
+              child: Column(
+                children: [
+                  _LanguageTile(
+                    flag: '🇺🇸',
+                    label: 'English',
+                    selected: _selectedLanguage == 'English',
+                    onTap: () => setState(() => _selectedLanguage = 'English'),
+                  ),
+                  _LanguageTile(
+                    flag: '🇪🇸',
+                    label: 'Español',
+                    selected: _selectedLanguage == 'Español',
+                    onTap: () => setState(() => _selectedLanguage = 'Español'),
+                  ),
+                  _LanguageTile(
+                    flag: '🇧🇷',
+                    label: 'Português',
+                    selected: _selectedLanguage == 'Português',
+                    onTap: () => setState(() => _selectedLanguage = 'Português'),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 18),
+            const Text('ACERCA DE', style: TextStyle(color: Colors.white70, fontSize: 16, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 10),
+            _SettingsBlock(
+              child: Column(
+                children: [
+                  ListTile(
+                    leading: const Icon(Icons.people, color: Color(0xFF5AA8FF), size: 34),
+                    title: Text('$_contactsCount', style: const TextStyle(color: Colors.white, fontSize: 38, fontWeight: FontWeight.w700)),
+                    subtitle: const Text('Clientes Frecuentes', style: TextStyle(color: Colors.white70, fontSize: 17)),
+                  ),
+                  const Divider(color: Color(0xFF2B2D50), height: 1),
+                  ListTile(
+                    leading: const Icon(Icons.calendar_month, color: Color(0xFF2ED66D), size: 34),
+                    title: Text('$_daysCount', style: const TextStyle(color: Colors.white, fontSize: 38, fontWeight: FontWeight.w700)),
+                    subtitle: const Text('Días Trabajados', style: TextStyle(color: Colors.white70, fontSize: 17)),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+            _SettingsBlock(
+              child: const ListTile(
+                leading: Icon(Icons.info_outline, color: Colors.white70, size: 34),
+                title: Text('Versión', style: TextStyle(color: Colors.white70, fontSize: 16)),
+                subtitle: Text('1.0.0', style: TextStyle(color: Colors.white, fontSize: 36, fontWeight: FontWeight.w700)),
+              ),
+            ),
+            const SizedBox(height: 16),
+            const Text('DANGER ZONE', style: TextStyle(color: Color(0xFFFF4A4A), fontSize: 18, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 10),
+            OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(
+                foregroundColor: const Color(0xFFFF4A4A),
+                side: const BorderSide(color: Color(0xFFFF4A4A), width: 2),
+                backgroundColor: const Color(0xFF2A0D1A),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+                padding: const EdgeInsets.symmetric(vertical: 20),
+              ),
+              onPressed: _clearAllData,
+              icon: const Icon(Icons.delete_outline, size: 30),
+              label: const Text('Clear All Data', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
+            )
+          ],
+        ),
       ),
       bottomNavigationBar: MainBottomNav(
         currentIndex: 3,
         onTap: (i) => _onNavTap(context, i),
+      ),
+    );
+  }
+}
+
+class _SettingsBlock extends StatelessWidget {
+  final Widget child;
+
+  const _SettingsBlock({required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: const Color(0xFF171734),
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: child,
+    );
+  }
+}
+
+class _LanguageTile extends StatelessWidget {
+  final String flag;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _LanguageTile({required this.flag, required this.label, required this.selected, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(12),
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+        decoration: BoxDecoration(
+          color: selected ? const Color(0xFF272A52) : Colors.transparent,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Row(
+          children: [
+            Text(flag, style: const TextStyle(fontSize: 30)),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                label,
+                style: TextStyle(
+                  color: selected ? const Color(0xFF5AA8FF) : Colors.white,
+                  fontSize: 23,
+                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                ),
+              ),
+            ),
+            if (selected) const Icon(Icons.check_circle, color: Color(0xFF5AA8FF), size: 34)
+          ],
+        ),
       ),
     );
   }

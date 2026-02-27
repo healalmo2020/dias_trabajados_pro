@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:uuid/uuid.dart';
+import '../../../core/widgets/main_bottom_nav.dart';
 import '../../work_days/data/work_days_repository.dart';
 import '../../work_days/domain/work_day_model.dart';
 import '../../contacts/presentation/pick_contact_page.dart';
 import 'work_day_list_page.dart';
+import 'history_page.dart';
+import '../../statistics/presentation/statistics_page.dart';
+import '../../settings/presentation/settings_page.dart';
 import '../../contacts/data/contacts_repository.dart';
 import '../../contacts/domain/contact_model.dart';
 import '../../../core/utils/date_utils.dart';
@@ -29,6 +33,7 @@ class _AddWorkDayPageState extends State<AddWorkDayPage> {
   final repo = WorkDaysRepositoryImpl();
   final _contactsRepo = ContactsRepositoryImpl();
   late TextEditingController _amountController;
+  bool _showAdvanced = false;
 
   @override
   void initState() {
@@ -85,168 +90,417 @@ class _AddWorkDayPageState extends State<AddWorkDayPage> {
     }
   }
 
+  void _setBaseType(String type) {
+    setState(() {
+      _type = type;
+      _half = false;
+      _updateAmountForTypeAndHalf();
+      _amountController.text = _amount.toStringAsFixed(0);
+    });
+  }
+
+  void _onNavTap(int index) {
+    if (index == 0) {
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute(builder: (_) => const WorkDayListPage()),
+        (route) => false,
+      );
+      return;
+    }
+    if (index == 1) {
+      Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const StatisticsPage()));
+      return;
+    }
+    if (index == 2) {
+      Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const WorkDayHistoryPage()));
+      return;
+    }
+    Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const SettingsPage()));
+  }
+
+  Future<void> _pickDate() async {
+    final d = await showDatePicker(
+      context: context,
+      initialDate: _date,
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+    if (d != null) setState(() => _date = d);
+  }
+
+  Future<void> _pickContact() async {
+    final selected = await Navigator.of(context).push<ContactModel?>(
+      MaterialPageRoute(builder: (_) => const PickContactPage()),
+    );
+    if (selected != null) {
+      setState(() {
+        _contactId = selected.id;
+        _contactName = selected.displayName;
+      });
+    }
+  }
+
+  Future<void> _save() async {
+    _formKey.currentState?.save();
+    final id = _id ?? _uuid.v4();
+    final work = WorkDayModel(
+      id: id,
+      contactId: _contactId,
+      date: _date,
+      type: _type,
+      amount: _amount,
+      isHalfDay: _half,
+      notes: null,
+    );
+    final exists = await repo.existsWorkDayOnDate(_date, excludeId: _id);
+    if (exists) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Ya existe un día registrado en esa fecha')),
+      );
+      return;
+    }
+
+    final res = widget.workDay == null ? await repo.addWorkDay(work) : await repo.updateWorkDay(work);
+    if (!mounted) return;
+    res.fold(
+      (l) => ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Error guardando'))),
+      (r) {
+        Navigator.of(context).pushAndRemoveUntil(
+          MaterialPageRoute(builder: (_) => const WorkDayListPage()),
+          (route) => false,
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(widget.workDay == null ? 'Agregar Día' : 'Editar Día')),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16.0),
+      backgroundColor: const Color(0xFF05071C),
+      body: SafeArea(
         child: Form(
           key: _formKey,
-          child: Column(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 20),
             children: [
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(12.0),
-                  child: Column(
-                    children: [
-                      ListTile(
-                        title: const Text('Fecha'),
-                        subtitle: Text(formatShortDate(_date.toLocal())),
-                        onTap: () async {
-                          final d = await showDatePicker(context: context, initialDate: _date, firstDate: DateTime(2000), lastDate: DateTime(2100));
-                          if (d != null) setState(() => _date = d);
-                        },
-                        leading: const Icon(Icons.calendar_today),
-                      ),
-                      const Divider(),
-                      ListTile(
-                        title: const Text('Contacto'),
-                        subtitle: Text(_contactName ?? 'Ninguno'),
-                        trailing: IconButton(
-                          icon: const Icon(Icons.chevron_right),
-                          onPressed: () async {
-                            final selected = await Navigator.of(context).push<ContactModel?>(
-                              MaterialPageRoute(builder: (_) => const PickContactPage()),
-                            );
-                            if (selected != null) {
-                              setState(() {
-                                _contactId = selected.id;
-                                _contactName = selected.displayName;
-                              });
-                            }
-                          },
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+              const Text(
+                'Control de Jornadas',
+                style: TextStyle(color: Colors.white, fontSize: 50, fontWeight: FontWeight.w700),
+              ),
+              const SizedBox(height: 10),
+              const Divider(color: Color(0xFF262A4E), height: 1),
+              const SizedBox(height: 18),
+              _TopPickerTile(
+                icon: Icons.person,
+                title: 'Seleccionar Cliente',
+                value: _contactName ?? 'Seleccionar Cliente',
+                onTap: _pickContact,
               ),
               const SizedBox(height: 12),
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(12.0),
+              _TopPickerTile(
+                icon: Icons.calendar_month,
+                title: 'Fecha',
+                value: formatShortDate(_date.toLocal()).replaceAll('-', ' '),
+                onTap: _pickDate,
+              ),
+              const SizedBox(height: 18),
+              const Text(
+                'Tipo de Trabajo',
+                style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w700),
+              ),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Expanded(
+                    child: _WorkTypeCard(
+                      icon: Icons.directions_car,
+                      title: 'Con Carro',
+                      amount: '\$350',
+                      selected: _type == 'con_carro',
+                      onTap: () => _setBaseType('con_carro'),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: _WorkTypeCard(
+                      icon: Icons.directions_walk,
+                      title: 'Sin Carro',
+                      amount: '\$300',
+                      selected: _type == 'sin_carro',
+                      onTap: () => _setBaseType('sin_carro'),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 18),
+              InkWell(
+                onTap: () => setState(() => _showAdvanced = !_showAdvanced),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Text(
+                      'Opciones Avanzadas',
+                      style: TextStyle(color: Colors.white70, fontSize: 20, fontWeight: FontWeight.w500),
+                    ),
+                    const SizedBox(width: 8),
+                    Icon(
+                      _showAdvanced ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
+                      color: Colors.white70,
+                    ),
+                  ],
+                ),
+              ),
+              if (_showAdvanced) ...[
+                const SizedBox(height: 12),
+                Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF171734),
+                    borderRadius: BorderRadius.circular(18),
+                  ),
                   child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      DropdownButtonFormField<String>(
-                        value: _type,
-                        items: const [
-                          DropdownMenuItem(value: 'con_carro', child: Text('Con carro (350)')),
-                          DropdownMenuItem(value: 'sin_carro', child: Text('Dia Regular (300)')),
-                          DropdownMenuItem(value: 'produccion', child: Text('Editar valor(editable)')),
-                        ],
-                        onChanged: (v) {
-                          if (v == null) return;
+                      InkWell(
+                        borderRadius: BorderRadius.circular(16),
+                        onTap: () {
                           setState(() {
-                            _type = v;
-                            // adjust amount based on new type and half-day state
-                            _updateAmountForTypeAndHalf();
-                            _amountController.text = _amount.toStringAsFixed(0);
+                            _type = 'produccion';
+                            _half = false;
                           });
                         },
-                        decoration: const InputDecoration(labelText: 'Tipo de trabajo'),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+                          decoration: BoxDecoration(
+                            color: _type == 'produccion' ? const Color(0xFF5AA8FF) : const Color(0xFF323463),
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          child: Row(
+                            children: const [
+                              Icon(Icons.construction, color: Colors.white, size: 32),
+                              SizedBox(width: 14),
+                              Text('Producción', style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w500)),
+                            ],
+                          ),
+                        ),
                       ),
-                      const SizedBox(height: 8),
-                      TextFormField(
-                        controller: _amountController,
-                        decoration: const InputDecoration(labelText: 'Monto'),
-                        keyboardType: TextInputType.number,
-                        onTap: () {
-                          _amountController.selection = TextSelection(baseOffset: 0, extentOffset: _amountController.text.length);
-                        },
-                        onSaved: (v) => _amount = double.tryParse(v ?? '') ?? _amount,
+                      const SizedBox(height: 18),
+                      const Text(
+                        'Tipo de Jornada',
+                        style: TextStyle(color: Colors.white70, fontSize: 20, fontWeight: FontWeight.w500),
                       ),
-                      SwitchListTile(
-                        title: const Text('Medio día'),
-                        subtitle: _type == 'produccion' ? const Text('No disponible para producción') : null,
-                        value: _half,
-                        onChanged: _type == 'produccion'
-                            ? null
-                            : (v) => setState(() {
-                                  _half = v;
+                      const SizedBox(height: 10),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: _HalfDayButton(
+                              text: 'Día Completo',
+                              selected: !_half,
+                              onTap: () {
+                                setState(() {
+                                  _half = false;
+                                  if (_type != 'produccion') _updateAmountForTypeAndHalf();
+                                  _amountController.text = _amount.toStringAsFixed(0);
+                                });
+                              },
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: _HalfDayButton(
+                              text: 'Medio Día',
+                              selected: _half,
+                              onTap: () {
+                                if (_type == 'produccion') return;
+                                setState(() {
+                                  _half = true;
                                   _updateAmountForTypeAndHalf();
                                   _amountController.text = _amount.toStringAsFixed(0);
-                                }),
+                                });
+                              },
+                            ),
+                          ),
+                        ],
                       ),
+                      if (_type == 'produccion') ...[
+                        const SizedBox(height: 12),
+                        TextFormField(
+                          controller: _amountController,
+                          style: const TextStyle(color: Colors.white),
+                          decoration: InputDecoration(
+                            labelText: 'Monto Producción',
+                            labelStyle: const TextStyle(color: Colors.white70),
+                            filled: true,
+                            fillColor: const Color(0xFF10122A),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                              borderSide: BorderSide.none,
+                            ),
+                          ),
+                          keyboardType: TextInputType.number,
+                          onSaved: (v) => _amount = double.tryParse(v ?? '') ?? _amount,
+                        ),
+                      ],
                     ],
                   ),
                 ),
-              ),
-              const SizedBox(height: 16),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: () async {
-                    _formKey.currentState?.save();
-                    final id = _id ?? _uuid.v4();
-                    final work = WorkDayModel(
-                      id: id,
-                      contactId: _contactId,
-                      date: _date,
-                      type: _type,
-                      amount: _amount,
-                      isHalfDay: _half,
-                      notes: null,
-                    );
-                      // prevent duplicate dates across contacts
-                      final exists = await repo.existsWorkDayOnDate(_date, excludeId: _id);
-                      if (exists) {
-                        if (!mounted) return;
-                        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Ya existe un día registrado en esa fecha')));
-                        return;
-                      }
-
-                      final res = widget.workDay == null ? await repo.addWorkDay(work) : await repo.updateWorkDay(work);
-                      res.fold((l) {
-                        if (!mounted) return;
-                        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Error guardando')));
-                      }, (r) async {
-                        if (!mounted) return;
-                        // Replace entire navigation stack with the WorkDayListPage to avoid
-                        // returning to onboarding/contacts prompt.
+              ],
+              const SizedBox(height: 20),
+              Row(
+                children: [
+                  Expanded(
+                    flex: 5,
+                    child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF323463),
+                        foregroundColor: Colors.white70,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+                        padding: const EdgeInsets.symmetric(vertical: 22),
+                      ),
+                      onPressed: () {
                         Navigator.of(context).pushAndRemoveUntil(
                           MaterialPageRoute(builder: (_) => const WorkDayListPage()),
                           (route) => false,
                         );
-                      });
-                  },
-                  child: const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 12.0),
-                    child: Text('Guardar', style: TextStyle(fontSize: 16)),
+                      },
+                      child: const Text('Cancelar', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600)),
+                    ),
                   ),
-                ),
-              ),
-              const SizedBox(height: 8),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.grey.shade300,
-                    foregroundColor: Colors.black,
+                  const SizedBox(width: 12),
+                  Expanded(
+                    flex: 9,
+                    child: ElevatedButton.icon(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF37C85A),
+                        foregroundColor: Colors.white,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+                        padding: const EdgeInsets.symmetric(vertical: 22),
+                      ),
+                      onPressed: _save,
+                      icon: const Icon(Icons.check, size: 26),
+                      label: const Text('Guardar', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
+                    ),
                   ),
-                  onPressed: () {
-                    Navigator.of(context).pushAndRemoveUntil(
-                      MaterialPageRoute(builder: (_) => const WorkDayListPage()),
-                      (route) => false,
-                    );
-                  },
-                  child: const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 12.0),
-                    child: Text('Cancelar', style: TextStyle(fontSize: 16)),
-                  ),
-                ),
+                ],
               )
             ],
+          ),
+        ),
+      ),
+      bottomNavigationBar: MainBottomNav(currentIndex: 0, onTap: _onNavTap),
+    );
+  }
+}
+
+class _TopPickerTile extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String value;
+  final VoidCallback onTap;
+
+  const _TopPickerTile({required this.icon, required this.title, required this.value, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(18),
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
+        decoration: BoxDecoration(
+          color: const Color(0xFF171734),
+          borderRadius: BorderRadius.circular(18),
+        ),
+        child: Row(
+          children: [
+            Icon(icon, color: const Color(0xFF5AA8FF), size: 36),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: const TextStyle(color: Colors.white70, fontSize: 18)),
+                  const SizedBox(height: 2),
+                  Text(
+                    value,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w500),
+                  ),
+                ],
+              ),
+            ),
+            const Icon(Icons.chevron_right, color: Colors.white54, size: 34),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _WorkTypeCard extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String amount;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _WorkTypeCard({
+    required this.icon,
+    required this.title,
+    required this.amount,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(18),
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 22, horizontal: 8),
+        decoration: BoxDecoration(
+          color: selected ? const Color(0xFF5AA8FF) : const Color(0xFF171734),
+          borderRadius: BorderRadius.circular(18),
+        ),
+        child: Column(
+          children: [
+            Icon(icon, color: Colors.white, size: 32),
+            const SizedBox(height: 10),
+            Text(title, style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w600)),
+            const SizedBox(height: 2),
+            Text(amount, style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w700)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _HalfDayButton extends StatelessWidget {
+  final String text;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _HalfDayButton({required this.text, required this.selected, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(14),
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 14),
+        decoration: BoxDecoration(
+          color: selected ? const Color(0xFF5AA8FF) : const Color(0xFF323463),
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Center(
+          child: Text(
+            text,
+            style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w600),
           ),
         ),
       ),

@@ -4,7 +4,7 @@ import '../../contacts/data/contacts_repository.dart';
 import '../../statistics/presentation/statistics_page.dart';
 import '../../work_days/data/work_days_repository.dart';
 import '../../work_days/domain/work_day_model.dart';
-import 'contact_work_days_page.dart';
+import 'add_work_day_page.dart';
 import 'work_day_list_page.dart';
 import '../../settings/presentation/settings_page.dart';
 
@@ -18,6 +18,7 @@ class WorkDayHistoryPage extends StatefulWidget {
 class _WorkDayHistoryPageState extends State<WorkDayHistoryPage> {
   final repo = WorkDaysRepositoryImpl();
   final _contactsRepo = ContactsRepositoryImpl();
+  final _searchController = TextEditingController();
 
   List<WorkDayModel> items = [];
   Map<String, String> _contactNames = {};
@@ -42,6 +43,12 @@ class _WorkDayHistoryPageState extends State<WorkDayHistoryPage> {
     });
   }
 
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
   void _onNavTap(int index) {
     if (index == 2) return;
     if (index == 0) {
@@ -57,49 +64,213 @@ class _WorkDayHistoryPageState extends State<WorkDayHistoryPage> {
 
   @override
   Widget build(BuildContext context) {
+    final query = _searchController.text.trim().toLowerCase();
+    final groups = <String, List<WorkDayModel>>{};
+    for (final w in items) {
+      final key = w.contactId ?? '__no_contact__';
+      groups.putIfAbsent(key, () => []).add(w);
+    }
+
+    final entries = groups.entries.where((entry) {
+      if (query.isEmpty) return true;
+      final contactName = entry.key == '__no_contact__' ? 'Sin contacto' : (_contactNames[entry.key] ?? 'Contacto');
+      return contactName.toLowerCase().contains(query);
+    }).toList();
+
     return Scaffold(
-      appBar: AppBar(title: const Text('Historial')),
-      body: items.isEmpty
-          ? const Center(child: Text('Aún no hay días registrados'))
-          : Builder(builder: (context) {
-              final groups = <String, List<WorkDayModel>>{};
-              for (var w in items) {
-                final key = w.contactId ?? '__no_contact__';
-                groups.putIfAbsent(key, () => []).add(w);
-              }
-              final entries = groups.entries.toList();
-              return ListView.builder(
-                padding: const EdgeInsets.all(12),
-                itemCount: entries.length,
-                itemBuilder: (context, i) {
-                  final key = entries[i].key;
-                  final list = entries[i].value;
-                  final contactName = key == '__no_contact__' ? 'Sin contacto' : (_contactNames[key] ?? 'Contacto');
-                  final total = list.fold<double>(0.0, (p, e) => p + e.amount);
-                  return Card(
-                    margin: const EdgeInsets.symmetric(vertical: 8),
-                    child: ListTile(
-                      onTap: () async {
-                        await Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (_) => ContactWorkDaysPage(
-                              contactId: key == '__no_contact__' ? null : key,
-                              contactName: contactName,
+      backgroundColor: const Color(0xFF05071C),
+      body: SafeArea(
+        child: Column(
+          children: [
+            const Padding(
+              padding: EdgeInsets.fromLTRB(16, 14, 16, 8),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  'Historial de Trabajo',
+                  style: TextStyle(color: Colors.white, fontSize: 47, fontWeight: FontWeight.w700),
+                ),
+              ),
+            ),
+            const Divider(color: Color(0xFF262A4E), height: 1),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
+              child: TextField(
+                controller: _searchController,
+                onChanged: (_) => setState(() {}),
+                style: const TextStyle(color: Colors.white),
+                decoration: InputDecoration(
+                  hintText: 'Buscar contactos...',
+                  hintStyle: const TextStyle(color: Colors.white54),
+                  prefixIcon: const Icon(Icons.search, color: Colors.white54),
+                  filled: true,
+                  fillColor: const Color(0xFF171734),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(18),
+                    borderSide: BorderSide.none,
+                  ),
+                ),
+              ),
+            ),
+            Expanded(
+              child: entries.isEmpty
+                  ? const Center(
+                      child: Text('No hay resultados', style: TextStyle(color: Colors.white70, fontSize: 17)),
+                    )
+                  : ListView.builder(
+                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 14),
+                      itemCount: entries.length,
+                      itemBuilder: (context, i) {
+                        final key = entries[i].key;
+                        final list = [...entries[i].value]..sort((a, b) => b.date.compareTo(a.date));
+                        final contactName = key == '__no_contact__' ? 'Sin contacto' : (_contactNames[key] ?? 'Contacto');
+                        final total = list.fold<double>(0.0, (p, e) => p + e.amount);
+
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                CircleAvatar(
+                                  radius: 28,
+                                  backgroundColor: const Color(0xFF5AA8FF),
+                                  child: Text(
+                                    contactName.isEmpty ? '?' : contactName[0].toUpperCase(),
+                                    style: const TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.w700),
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Text(
+                                    contactName,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w600),
+                                  ),
+                                ),
+                                Text(
+                                  '\$${total.toStringAsFixed(2)}',
+                                  style: const TextStyle(color: Color(0xFF2ED66D), fontSize: 22, fontWeight: FontWeight.w700),
+                                ),
+                              ],
                             ),
-                          ),
+                            const SizedBox(height: 10),
+                            ...list.map((work) => _HistoryWorkCard(
+                                  work: work,
+                                  onEdit: () async {
+                                    await Navigator.of(context).push(
+                                      MaterialPageRoute(builder: (_) => AddWorkDayPage(workDay: work)),
+                                    );
+                                    await _load();
+                                  },
+                                  onDelete: () async {
+                                    final ok = await showDialog<bool>(
+                                          context: context,
+                                          builder: (ctx) => AlertDialog(
+                                            title: const Text('Eliminar registro'),
+                                            content: const Text('¿Seguro que deseas eliminar este día?'),
+                                            actions: [
+                                              TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
+                                              TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Eliminar')),
+                                            ],
+                                          ),
+                                        ) ??
+                                        false;
+                                    if (!ok) return;
+                                    final res = await repo.deleteWorkDay(work.id);
+                                    if (!mounted) return;
+                                    res.fold(
+                                      (l) => ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('No se pudo eliminar'))),
+                                      (r) => _load(),
+                                    );
+                                  },
+                                )),
+                            const SizedBox(height: 14),
+                          ],
                         );
-                        await _load();
                       },
-                      leading: CircleAvatar(child: Text(contactName.isNotEmpty ? contactName[0] : '-')),
-                      title: Text(contactName, style: const TextStyle(fontWeight: FontWeight.bold)),
-                      subtitle: Text('${list.length} días • Total: ${total.toStringAsFixed(0)}'),
-                      trailing: const Icon(Icons.chevron_right),
                     ),
-                  );
-                },
-              );
-            }),
+            )
+          ],
+        ),
+      ),
       bottomNavigationBar: MainBottomNav(currentIndex: 2, onTap: _onNavTap),
+    );
+  }
+}
+
+class _HistoryWorkCard extends StatelessWidget {
+  final WorkDayModel work;
+  final VoidCallback onEdit;
+  final VoidCallback onDelete;
+
+  const _HistoryWorkCard({required this.work, required this.onEdit, required this.onDelete});
+
+  String _formatDate(DateTime date) {
+    const months = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+    return '${date.day} ${months[date.month - 1]} ${date.year}';
+  }
+
+  String _workTypeLabel(String type) {
+    switch (type) {
+      case 'con_carro':
+        return 'Con Carro';
+      case 'sin_carro':
+        return 'Sin Carro';
+      case 'produccion':
+        return 'Producción';
+      default:
+        return type;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.fromLTRB(16, 14, 14, 10),
+      decoration: BoxDecoration(
+        color: const Color(0xFF171734),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  _formatDate(work.date),
+                  style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w500),
+                ),
+              ),
+              Text(
+                '\$${work.amount.toStringAsFixed(2)}',
+                style: const TextStyle(color: Color(0xFF2ED66D), fontSize: 21, fontWeight: FontWeight.w700),
+              )
+            ],
+          ),
+          const SizedBox(height: 2),
+          Text(
+            _workTypeLabel(work.type),
+            style: const TextStyle(color: Colors.white70, fontSize: 18),
+          ),
+          const SizedBox(height: 6),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              IconButton(
+                onPressed: onEdit,
+                icon: const Icon(Icons.edit, color: Color(0xFF5AA8FF), size: 28),
+              ),
+              IconButton(
+                onPressed: onDelete,
+                icon: const Icon(Icons.delete_outline, color: Color(0xFFFF4A4A), size: 30),
+              ),
+            ],
+          )
+        ],
+      ),
     );
   }
 }
