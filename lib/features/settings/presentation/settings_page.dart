@@ -31,6 +31,7 @@ class _SettingsPageState extends State<SettingsPage> {
     _loadCounts();
   }
 
+  /// Carga los contadores de contactos y jornadas para la sección "About".
   Future<void> _loadCounts() async {
     final contacts = await _contactsRepo.getContacts();
     final days = await _db.getWorkDaysCount();
@@ -41,23 +42,29 @@ class _SettingsPageState extends State<SettingsPage> {
     });
   }
 
+  /// Controla navegación inferior manteniendo Ajustes como tab activo.
   void _onNavTap(BuildContext context, int index) {
-    if (index == 4) return;
-    if (index == 0) {
-      Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const WorkDayListPage()));
-      return;
+    switch (index) {
+      case 0:
+        Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const WorkDayListPage()));
+        return;
+      case 1:
+        Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const StatisticsPage()));
+        return;
+      case 2:
+        Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const WorkDayHistoryPage()));
+        return;
+      case 3:
+        Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PickContactPage(enableSelection: false)));
+        return;
+      case 4:
+        return;
+      default:
+        return;
     }
-    if (index == 1) {
-      Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const StatisticsPage()));
-      return;
-    }
-    if (index == 2) {
-      Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const WorkDayHistoryPage()));
-      return;
-    }
-    Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PickContactPage(enableSelection: false)));
   }
 
+  /// Muestra diálogo de limpieza de datos y ejecuta la acción elegida.
   Future<void> _clearAllData() async {
     final action = await showDialog<String>(
           context: context,

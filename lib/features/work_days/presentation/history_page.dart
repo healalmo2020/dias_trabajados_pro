@@ -32,6 +32,7 @@ class _WorkDayHistoryPageState extends State<WorkDayHistoryPage> {
     _load();
   }
 
+  /// Carga jornadas y contactos para construir el historial agrupado por cliente.
   Future<void> _load() async {
     final res = await repo.getWorkDays();
     res.fold((l) => null, (r) => setState(() => items = r));
@@ -52,21 +53,26 @@ class _WorkDayHistoryPageState extends State<WorkDayHistoryPage> {
     super.dispose();
   }
 
+  /// Maneja la navegación inferior conservando Historial como pestaña activa.
   void _onNavTap(int index) {
-    if (index == 2) return;
-    if (index == 0) {
-      Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const WorkDayListPage()));
-      return;
+    switch (index) {
+      case 0:
+        Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const WorkDayListPage()));
+        return;
+      case 1:
+        Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const StatisticsPage()));
+        return;
+      case 2:
+        return;
+      case 3:
+        Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PickContactPage(enableSelection: false)));
+        return;
+      case 4:
+        Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const SettingsPage()));
+        return;
+      default:
+        return;
     }
-    if (index == 1) {
-      Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const StatisticsPage()));
-      return;
-    }
-    if (index == 3) {
-      Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PickContactPage(enableSelection: false)));
-      return;
-    }
-    Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const SettingsPage()));
   }
 
   @override

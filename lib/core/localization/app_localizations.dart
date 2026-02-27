@@ -282,6 +282,7 @@ class AppLocalizations {
     },
   };
 
+  /// Resuelve una clave de traducción según `locale` con fallback a español.
   String t(String key) {
     final code = _values.containsKey(locale.languageCode) ? locale.languageCode : 'es';
     return _values[code]?[key] ?? _values['es']?[key] ?? key;
@@ -291,16 +292,20 @@ class AppLocalizations {
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
   const _AppLocalizationsDelegate();
 
+  /// Indica si el idioma solicitado está soportado por la app.
   @override
   bool isSupported(Locale locale) => ['es', 'en', 'pt'].contains(locale.languageCode);
 
+  /// Crea la instancia de localización para el idioma activo.
   @override
   Future<AppLocalizations> load(Locale locale) async => AppLocalizations(locale);
 
+  /// No recarga el delegate porque el mapa de traducciones es estático.
   @override
   bool shouldReload(covariant LocalizationsDelegate<AppLocalizations> old) => false;
 }
 
 extension AppLocalizationX on BuildContext {
+  /// Atajo para traducir claves: `context.tr('key')`.
   String tr(String key) => AppLocalizations.of(this).t(key);
 }

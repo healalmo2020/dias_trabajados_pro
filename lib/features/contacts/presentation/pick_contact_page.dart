@@ -26,6 +26,7 @@ class _PickContactPageState extends State<PickContactPage> {
     _load();
   }
 
+  /// Carga contactos persistidos para listarlos y habilitar acciones de gestión.
   Future<void> _load() async {
     final res = await repo.getContacts();
     res.fold((l) {

@@ -29,6 +29,7 @@ class _StatisticsPageState extends State<StatisticsPage> {
     _load();
   }
 
+  /// Carga jornadas y contactos para calcular agregados estadísticos.
   Future<void> _load() async {
     final res = await repo.getWorkDays();
     res.fold((l) => null, (r) => _items = r);
@@ -40,21 +41,26 @@ class _StatisticsPageState extends State<StatisticsPage> {
     if (mounted) setState(() {});
   }
 
+  /// Controla la navegación inferior y mantiene Estadísticas como pestaña activa.
   void _onNavTap(int index) {
-    if (index == 1) return;
-    if (index == 0) {
-      Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const WorkDayListPage()));
-      return;
+    switch (index) {
+      case 0:
+        Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const WorkDayListPage()));
+        return;
+      case 1:
+        return;
+      case 2:
+        Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const WorkDayHistoryPage()));
+        return;
+      case 3:
+        Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PickContactPage(enableSelection: false)));
+        return;
+      case 4:
+        Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const SettingsPage()));
+        return;
+      default:
+        return;
     }
-    if (index == 2) {
-      Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const WorkDayHistoryPage()));
-      return;
-    }
-    if (index == 3) {
-      Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PickContactPage(enableSelection: false)));
-      return;
-    }
-    Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const SettingsPage()));
   }
 
   @override
@@ -120,6 +126,7 @@ class _StatisticsPageState extends State<StatisticsPage> {
     );
   }
 
+  /// Agrupa y suma montos por contacto para la pestaña "Por cliente".
   List<_StatItem> _byClientStats() {
     final map = <String, _StatItem>{};
     for (final day in _items) {
@@ -137,6 +144,7 @@ class _StatisticsPageState extends State<StatisticsPage> {
     return list;
   }
 
+  /// Agrupa y suma montos por mes calendario.
   List<_StatItem> _byMonthStats() {
     const months = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
     final map = <String, _StatItem>{};
@@ -152,6 +160,7 @@ class _StatisticsPageState extends State<StatisticsPage> {
     return list;
   }
 
+  /// Agrupa y suma montos por año.
   List<_StatItem> _byYearStats() {
     final map = <int, _StatItem>{};
     for (final day in _items) {

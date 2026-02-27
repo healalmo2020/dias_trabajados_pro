@@ -11,6 +11,7 @@ class MainBottomNav extends StatelessWidget {
     required this.onTap,
   });
 
+  /// Construye la barra inferior reutilizable para navegación principal.
   @override
   Widget build(BuildContext context) {
     return Theme(

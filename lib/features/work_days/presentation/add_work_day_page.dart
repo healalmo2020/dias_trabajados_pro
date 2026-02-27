@@ -67,6 +67,7 @@ class _AddWorkDayPageState extends State<AddWorkDayPage> {
     super.dispose();
   }
 
+  /// Carga el nombre visible del contacto a partir de su identificador.
   Future<void> _loadContactName(String id) async {
     final res = await _contactsRepo.getContacts();
     res.fold((l) => null, (list) {
@@ -77,6 +78,7 @@ class _AddWorkDayPageState extends State<AddWorkDayPage> {
     });
   }
 
+  /// Precarga el último contacto usado al crear una nueva jornada.
   Future<void> _loadLastContact() async {
     final res = await repo.getLatestWorkDay();
     res.fold((l) => null, (day) {
@@ -87,6 +89,7 @@ class _AddWorkDayPageState extends State<AddWorkDayPage> {
     });
   }
 
+  /// Recalcula monto base según tipo y modalidad de jornada.
   void _updateAmountForTypeAndHalf() {
     // For production the amount stays editable and half-day is disabled
     if (_type == 'produccion') {
@@ -100,6 +103,7 @@ class _AddWorkDayPageState extends State<AddWorkDayPage> {
     }
   }
 
+  /// Define tipo base (con/sin carro) y sincroniza monto editable.
   void _setBaseType(String type) {
     setState(() {
       _type = type;
@@ -109,29 +113,33 @@ class _AddWorkDayPageState extends State<AddWorkDayPage> {
     });
   }
 
+  /// Maneja la navegación inferior desde la pantalla de alta/edición.
   void _onNavTap(int index) {
-    if (index == 0) {
-      Navigator.of(context).pushAndRemoveUntil(
-        MaterialPageRoute(builder: (_) => const WorkDayListPage()),
-        (route) => false,
-      );
-      return;
+    switch (index) {
+      case 0:
+        Navigator.of(context).pushAndRemoveUntil(
+          MaterialPageRoute(builder: (_) => const WorkDayListPage()),
+          (route) => false,
+        );
+        return;
+      case 1:
+        Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const StatisticsPage()));
+        return;
+      case 2:
+        Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const WorkDayHistoryPage()));
+        return;
+      case 3:
+        Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PickContactPage(enableSelection: false)));
+        return;
+      case 4:
+        Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const SettingsPage()));
+        return;
+      default:
+        return;
     }
-    if (index == 1) {
-      Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const StatisticsPage()));
-      return;
-    }
-    if (index == 2) {
-      Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const WorkDayHistoryPage()));
-      return;
-    }
-    if (index == 3) {
-      Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PickContactPage(enableSelection: false)));
-      return;
-    }
-    Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const SettingsPage()));
   }
 
+  /// Abre selector nativo de fecha y actualiza el valor del formulario.
   Future<void> _pickDate() async {
     final d = await showDatePicker(
       context: context,
@@ -142,6 +150,7 @@ class _AddWorkDayPageState extends State<AddWorkDayPage> {
     if (d != null) setState(() => _date = d);
   }
 
+  /// Abre selector de contactos en modo selección para devolver un resultado.
   Future<void> _pickContact() async {
     final selected = await Navigator.of(context).push<ContactModel?>(
       MaterialPageRoute(builder: (_) => const PickContactPage()),
@@ -154,16 +163,19 @@ class _AddWorkDayPageState extends State<AddWorkDayPage> {
     }
   }
 
+  /// Formatea fecha completa para mostrarla en tarjetas superiores.
   String _formatLongDate(DateTime date) {
     const months = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
     return '${date.day} ${months[date.month - 1]} ${date.year}';
   }
 
+  /// Enfoca el campo de monto y selecciona todo el contenido.
   void _focusAndSelectAmount() {
     _amountFocusNode.requestFocus();
     _amountController.selection = TextSelection(baseOffset: 0, extentOffset: _amountController.text.length);
   }
 
+  /// Construye y persiste la jornada validando fecha duplicada.
   Future<void> _save() async {
     _formKey.currentState?.save();
     final id = _id ?? _uuid.v4();

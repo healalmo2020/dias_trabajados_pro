@@ -45,6 +45,10 @@ class _WorkDayListPageState extends State<WorkDayListPage> {
     _load();
   }
 
+  /// Carga jornadas y contactos para construir el dashboard principal.
+  ///
+  /// Mantiene dos fuentes de datos separadas: lista de jornadas y mapa de
+  /// nombres por `contactId`, para resolver títulos en actividad reciente.
   Future<void> _load() async {
     final res = await repo.getWorkDays();
     res.fold((l) => null, (r) => setState(() => items = r));
@@ -58,29 +62,37 @@ class _WorkDayListPageState extends State<WorkDayListPage> {
     });
   }
 
+  /// Navega entre pestañas del menú inferior respetando el índice activo.
   void _onNavTap(int index) {
-    if (index == 0) return;
-    if (index == 1) {
-      Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const StatisticsPage()));
-      return;
+    switch (index) {
+      case 0:
+        return;
+      case 1:
+        Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const StatisticsPage()));
+        return;
+      case 2:
+        Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const WorkDayHistoryPage()));
+        return;
+      case 3:
+        Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PickContactPage(enableSelection: false)));
+        return;
+      case 4:
+        Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const SettingsPage()));
+        return;
+      default:
+        return;
     }
-    if (index == 2) {
-      Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const WorkDayHistoryPage()));
-      return;
-    }
-    if (index == 3) {
-      Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PickContactPage(enableSelection: false)));
-      return;
-    }
-    Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const SettingsPage()));
   }
 
+  /// Formatea montos monetarios con dos decimales para tarjetas y listas.
   String _formatMoney(double value) => '\$${value.toStringAsFixed(2)}';
 
+  /// Formatea fechas en versión corta `día mes año`.
   String _formatDate(DateTime date) {
     return '${date.day} ${_months[date.month - 1]} ${date.year}';
   }
 
+  /// Traduce la clave interna del tipo de jornada al texto visible.
   String _typeLabel(BuildContext context, String type) {
     switch (type) {
       case 'con_carro':
