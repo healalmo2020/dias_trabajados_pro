@@ -222,6 +222,7 @@ class _AddWorkDayPageState extends State<AddWorkDayPage> {
                       title: 'Con Carro',
                       amount: '\$350',
                       selected: _type == 'con_carro',
+                      enabled: !_showAdvanced,
                       onTap: () => _setBaseType('con_carro'),
                     ),
                   ),
@@ -232,6 +233,7 @@ class _AddWorkDayPageState extends State<AddWorkDayPage> {
                       title: 'Sin Carro',
                       amount: '\$300',
                       selected: _type == 'sin_carro',
+                      enabled: !_showAdvanced,
                       onTap: () => _setBaseType('sin_carro'),
                     ),
                   ),
@@ -284,7 +286,7 @@ class _AddWorkDayPageState extends State<AddWorkDayPage> {
                             children: const [
                               Icon(Icons.construction, color: Colors.white, size: 32),
                               SizedBox(width: 14),
-                              Text('Producción', style: TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w500)),
+                              Text('Editar', style: TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w500)),
                             ],
                           ),
                         ),
@@ -448,6 +450,7 @@ class _WorkTypeCard extends StatelessWidget {
   final String title;
   final String amount;
   final bool selected;
+  final bool enabled;
   final VoidCallback onTap;
 
   const _WorkTypeCard({
@@ -455,6 +458,7 @@ class _WorkTypeCard extends StatelessWidget {
     required this.title,
     required this.amount,
     required this.selected,
+    this.enabled = true,
     required this.onTap,
   });
 
@@ -462,11 +466,13 @@ class _WorkTypeCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       borderRadius: BorderRadius.circular(18),
-      onTap: onTap,
+      onTap: enabled ? onTap : null,
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 22, horizontal: 8),
         decoration: BoxDecoration(
-          color: selected ? const Color(0xFF5AA8FF) : const Color(0xFF171734),
+          color: !enabled
+              ? const Color(0xFF121428)
+              : (selected ? const Color(0xFF5AA8FF) : const Color(0xFF171734)),
           borderRadius: BorderRadius.circular(18),
         ),
         child: Column(
