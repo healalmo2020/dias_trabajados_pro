@@ -246,7 +246,7 @@ class _AddWorkDayPageState extends State<AddWorkDayPage> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     const Text(
-                      'Opciones Avanzadas',
+                      'Editar valores',
                       style: TextStyle(color: Colors.white70, fontSize: 17, fontWeight: FontWeight.w500),
                     ),
                     const SizedBox(width: 8),
