@@ -10,7 +10,6 @@ import '../../statistics/presentation/statistics_page.dart';
 import '../../settings/presentation/settings_page.dart';
 import '../../contacts/data/contacts_repository.dart';
 import '../../contacts/domain/contact_model.dart';
-import '../../../core/utils/date_utils.dart';
 
 class AddWorkDayPage extends StatefulWidget {
   final WorkDayModel? workDay;
@@ -140,6 +139,11 @@ class _AddWorkDayPageState extends State<AddWorkDayPage> {
     }
   }
 
+  String _formatLongDate(DateTime date) {
+    const months = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+    return '${date.day} ${months[date.month - 1]} ${date.year}';
+  }
+
   Future<void> _save() async {
     _formKey.currentState?.save();
     final id = _id ?? _uuid.v4();
@@ -201,7 +205,7 @@ class _AddWorkDayPageState extends State<AddWorkDayPage> {
               _TopPickerTile(
                 icon: Icons.calendar_month,
                 title: 'Fecha',
-                value: formatShortDate(_date.toLocal()).replaceAll('-', ' '),
+                value: _formatLongDate(_date.toLocal()),
                 onTap: _pickDate,
               ),
               const SizedBox(height: 18),
