@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/localization/app_localizations.dart';
 import '../../database/local_database.dart';
 import '../contacts/presentation/select_contacts_page.dart';
 import '../work_days/presentation/add_work_day_page.dart';
@@ -33,7 +34,7 @@ class _ContactsPromptPageState extends State<ContactsPromptPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Bienvenido')),
+      appBar: AppBar(title: Text(context.tr('welcome'))),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : Padding(
@@ -43,13 +44,13 @@ class _ContactsPromptPageState extends State<ContactsPromptPage> {
                 children: [
                   const Icon(Icons.person_search, size: 72, color: Colors.blueAccent),
                   const SizedBox(height: 16),
-                  const Text('Agregar contactos', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+                  Text(context.tr('addContacts'), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
                   const SizedBox(height: 8),
-                  const Text('No se han encontrado contactos guardados. Puedes agregarlos desde tu dispositivo para comenzar a registrar días asociados a personas.' , textAlign: TextAlign.center),
+                  Text(context.tr('noContactsFound'), textAlign: TextAlign.center),
                   const SizedBox(height: 24),
                   ElevatedButton.icon(
                     icon: const Icon(Icons.person_add),
-                    label: const Text('Agregar contactos desde dispositivo'),
+                    label: Text(context.tr('addContactsFromDevice')),
                     onPressed: () async {
                       await Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SelectContactsPage()));
                       final count = await LocalDatabase().getContactsCount();
@@ -64,7 +65,7 @@ class _ContactsPromptPageState extends State<ContactsPromptPage> {
                     onPressed: () {
                       Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const AddWorkDayPage()));
                     },
-                    child: const Text('Omitir y continuar sin contactos'),
+                    child: Text(context.tr('skipWithoutContacts')),
                   )
                 ],
               ),

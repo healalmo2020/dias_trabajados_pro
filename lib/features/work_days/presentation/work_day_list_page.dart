@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/widgets/main_bottom_nav.dart';
 import '../../work_days/data/work_days_repository.dart';
 import '../../work_days/domain/work_day_model.dart';
@@ -75,14 +76,14 @@ class _WorkDayListPageState extends State<WorkDayListPage> {
     return '${date.day} ${_months[date.month - 1]} ${date.year}';
   }
 
-  String _typeLabel(String type) {
+  String _typeLabel(BuildContext context, String type) {
     switch (type) {
       case 'con_carro':
-        return 'Con Carro';
+        return context.tr('withCar');
       case 'sin_carro':
-        return 'Sin Carro';
+        return context.tr('withoutCar');
       case 'produccion':
-        return 'Producción';
+        return context.tr('production');
       default:
         return type;
     }
@@ -131,7 +132,7 @@ class _WorkDayListPageState extends State<WorkDayListPage> {
                       icon: Icons.wallet,
                       iconColor: const Color(0xFF5AA8FF),
                       value: _formatMoney(monthTotal),
-                      label: 'Este Mes',
+                      label: context.tr('thisMonth'),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -140,7 +141,7 @@ class _WorkDayListPageState extends State<WorkDayListPage> {
                       icon: Icons.calendar_month,
                       iconColor: const Color(0xFF35D475),
                       value: '${thisMonth.length}',
-                      label: 'Días Trabajados',
+                      label: context.tr('workedDays'),
                     ),
                   ),
                 ],
@@ -158,17 +159,17 @@ class _WorkDayListPageState extends State<WorkDayListPage> {
                     color: const Color(0xFF5AA8FF),
                     borderRadius: BorderRadius.circular(20),
                   ),
-                  child: const Row(
+                  child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      CircleAvatar(
+                      const CircleAvatar(
                         radius: 18,
                         backgroundColor: Colors.white,
                         child: Icon(Icons.add, color: Color(0xFF5AA8FF), size: 26),
                       ),
-                      SizedBox(width: 12),
+                      const SizedBox(width: 12),
                       Text(
-                        'Agregar Día Trabajado',
+                        context.tr('addWorkDay'),
                         style: TextStyle(
                           color: Colors.white,
                           fontSize: 18,
@@ -180,9 +181,9 @@ class _WorkDayListPageState extends State<WorkDayListPage> {
                 ),
               ),
               const SizedBox(height: 22),
-              const Text(
-                'Actividad Reciente',
-                style: TextStyle(
+              Text(
+                context.tr('recentActivity'),
+                style: const TextStyle(
                   color: Colors.white,
                   fontSize: 20,
                   fontWeight: FontWeight.w600,
@@ -190,18 +191,18 @@ class _WorkDayListPageState extends State<WorkDayListPage> {
               ),
               const SizedBox(height: 12),
               if (recentByContact.isEmpty)
-                const Padding(
+                Padding(
                   padding: EdgeInsets.symmetric(vertical: 20),
                   child: Text(
-                    'Aún no hay días registrados',
+                    context.tr('noDaysYet'),
                     style: TextStyle(color: Colors.white70, fontSize: 16),
                   ),
                 )
               else
                 ...recentByContact.take(6).map((work) {
                   final contactName = work.contactId == null
-                      ? 'Sin contacto'
-                      : (_contactNames[work.contactId] ?? 'Contacto');
+                      ? context.tr('withoutContact')
+                      : (_contactNames[work.contactId] ?? context.tr('contact'));
                   return Container(
                     margin: const EdgeInsets.only(bottom: 12),
                     child: InkWell(
@@ -241,7 +242,7 @@ class _WorkDayListPageState extends State<WorkDayListPage> {
                                   ),
                                   const SizedBox(height: 4),
                                   Text(
-                                    '${_formatDate(work.date)} • ${_typeLabel(work.type)}',
+                                    '${_formatDate(work.date)} • ${_typeLabel(context, work.type)}',
                                     style: const TextStyle(
                                       color: Colors.white70,
                                       fontSize: 14,

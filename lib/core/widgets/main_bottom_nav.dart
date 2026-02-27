@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../localization/app_localizations.dart';
 
 class MainBottomNav extends StatelessWidget {
   final int currentIndex;
@@ -27,28 +28,32 @@ class MainBottomNav extends StatelessWidget {
         unselectedFontSize: 15,
         selectedLabelStyle: const TextStyle(fontWeight: FontWeight.w500, height: 1.25),
         unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.w500, height: 1.25),
-        items: const [
+        items: [
           BottomNavigationBarItem(
-            icon: Icon(Icons.home_rounded),
-            activeIcon: Icon(Icons.home_rounded),
-            label: 'Inicio',
+            icon: const Icon(Icons.home_rounded),
+            activeIcon: const Icon(Icons.home_rounded),
+            label: context.tr('home'),
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.bar_chart_rounded),
-            activeIcon: Icon(Icons.bar_chart_rounded),
-            label: 'Estadísticas',
+            icon: const Icon(Icons.bar_chart_rounded),
+            activeIcon: const Icon(Icons.bar_chart_rounded),
+            label: context.tr('statistics'),
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.access_time_filled_rounded),
-            activeIcon: Icon(Icons.access_time_filled_rounded),
-            label: 'Historial',
+            icon: const Icon(Icons.access_time_filled_rounded),
+            activeIcon: const Icon(Icons.access_time_filled_rounded),
+            label: context.tr('history'),
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.settings_rounded),
-            activeIcon: Icon(Icons.settings_rounded),
-            label: 'Ajustes',
+            icon: const Icon(Icons.settings_rounded),
+            activeIcon: const Icon(Icons.settings_rounded),
+            label: context.tr('settings'),
           ),
         ],
+        showSelectedLabels: true,
+        showUnselectedLabels: true,
+        selectedIconTheme: const IconThemeData(size: 31),
+        unselectedIconTheme: const IconThemeData(size: 31),
       ),
     );
   }

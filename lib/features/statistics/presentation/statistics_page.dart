@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/widgets/main_bottom_nav.dart';
 import '../../contacts/data/contacts_repository.dart';
 import '../../work_days/domain/work_day_model.dart';
@@ -70,10 +71,10 @@ class _StatisticsPageState extends State<StatisticsPage> {
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
                 child: Row(
                   children: [
-                    const Expanded(
+                    Expanded(
                       child: Text(
-                        'Estadísticas',
-                        style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w700),
+                        context.tr('statistics'),
+                        style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w700),
                       ),
                     ),
                     IconButton(
@@ -85,16 +86,16 @@ class _StatisticsPageState extends State<StatisticsPage> {
               ),
             ),
             const Divider(color: Color(0xFF262A4E), height: 1),
-            const TabBar(
+            TabBar(
               isScrollable: true,
               labelColor: Color(0xFF5AA8FF),
               unselectedLabelColor: Colors.white70,
               indicatorColor: Color(0xFF5AA8FF),
               tabs: [
-                Tab(text: 'Por Cliente'),
-                Tab(text: 'Por Mes'),
-                Tab(text: 'Por Año'),
-                Tab(text: 'Total Acumulado'),
+                Tab(text: context.tr('byClient')),
+                Tab(text: context.tr('byMonth')),
+                Tab(text: context.tr('byYear')),
+                Tab(text: context.tr('totalAccumulated')),
               ],
             ),
             Expanded(
@@ -191,8 +192,8 @@ class _StatList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (items.isEmpty) {
-      return const Center(
-        child: Text('Sin datos', style: TextStyle(color: Colors.white70, fontSize: 18)),
+      return Center(
+        child: Text(context.tr('noData'), style: const TextStyle(color: Colors.white70, fontSize: 18)),
       );
     }
 
@@ -259,7 +260,7 @@ class _TotalView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text('Total acumulado', style: TextStyle(color: Colors.white70, fontSize: 20)),
+            Text(context.tr('totalAccumulatedLabel'), style: const TextStyle(color: Colors.white70, fontSize: 20)),
             const SizedBox(height: 8),
             Text(
               '\$${total.toStringAsFixed(2)}',

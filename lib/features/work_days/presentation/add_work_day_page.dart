@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:uuid/uuid.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/widgets/main_bottom_nav.dart';
 import '../../work_days/data/work_days_repository.dart';
 import '../../work_days/domain/work_day_model.dart';
@@ -175,7 +176,7 @@ class _AddWorkDayPageState extends State<AddWorkDayPage> {
     if (exists) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Ya existe un día registrado en esa fecha')),
+        SnackBar(content: Text(context.tr('duplicateDate'))),
       );
       return;
     }
@@ -183,7 +184,7 @@ class _AddWorkDayPageState extends State<AddWorkDayPage> {
     final res = widget.workDay == null ? await repo.addWorkDay(work) : await repo.updateWorkDay(work);
     if (!mounted) return;
     res.fold(
-      (l) => ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Error guardando'))),
+      (l) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.tr('errorSaving')))),
       (r) {
         Navigator.of(context).pushAndRemoveUntil(
           MaterialPageRoute(builder: (_) => const WorkDayListPage()),
@@ -212,21 +213,21 @@ class _AddWorkDayPageState extends State<AddWorkDayPage> {
               const SizedBox(height: 18),
               _TopPickerTile(
                 icon: Icons.person,
-                title: 'Seleccionar Cliente',
-                value: _contactName ?? 'Seleccionar Cliente',
+                title: context.tr('selectClient'),
+                value: _contactName ?? context.tr('selectClient'),
                 onTap: _pickContact,
               ),
               const SizedBox(height: 12),
               _TopPickerTile(
                 icon: Icons.calendar_month,
-                title: 'Fecha',
+                title: context.tr('date'),
                 value: _formatLongDate(_date.toLocal()),
                 onTap: _pickDate,
               ),
               const SizedBox(height: 18),
-              const Text(
-                'Tipo de Trabajo',
-                style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w700),
+              Text(
+                context.tr('workType'),
+                style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: 10),
               Row(
@@ -234,7 +235,7 @@ class _AddWorkDayPageState extends State<AddWorkDayPage> {
                   Expanded(
                     child: _WorkTypeCard(
                       icon: Icons.directions_car,
-                      title: 'Con Carro',
+                      title: context.tr('withCar'),
                       amount: '\$350',
                       selected: _type == 'con_carro',
                       enabled: !_showAdvanced,
@@ -245,7 +246,7 @@ class _AddWorkDayPageState extends State<AddWorkDayPage> {
                   Expanded(
                     child: _WorkTypeCard(
                       icon: Icons.directions_walk,
-                      title: 'Sin Carro',
+                      title: context.tr('withoutCar'),
                       amount: '\$300',
                       selected: _type == 'sin_carro',
                       enabled: !_showAdvanced,
@@ -278,7 +279,7 @@ class _AddWorkDayPageState extends State<AddWorkDayPage> {
                   children: [
                     Expanded(
                       child: _HalfDayButton(
-                        text: 'Día Completo',
+                        text: context.tr('fullDay'),
                         selected: _type != 'produccion' && !_half,
                         onTap: () {
                           if (_type == 'produccion') return;
@@ -293,7 +294,7 @@ class _AddWorkDayPageState extends State<AddWorkDayPage> {
                     const SizedBox(width: 10),
                     Expanded(
                       child: _HalfDayButton(
-                        text: 'Medio Día',
+                        text: context.tr('halfDay'),
                         selected: _type != 'produccion' && _half,
                         onTap: () {
                           if (_type == 'produccion') return;
@@ -355,7 +356,7 @@ class _AddWorkDayPageState extends State<AddWorkDayPage> {
                         focusNode: _amountFocusNode,
                         style: const TextStyle(color: Colors.white),
                         decoration: InputDecoration(
-                          labelText: 'Monto Producción',
+                          labelText: context.tr('productionAmount'),
                           labelStyle: const TextStyle(color: Colors.white70),
                           filled: true,
                           fillColor: const Color(0xFF10122A),
@@ -390,7 +391,7 @@ class _AddWorkDayPageState extends State<AddWorkDayPage> {
                           (route) => false,
                         );
                       },
-                      child: const Text('Cancelar', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
+                      child: Text(context.tr('cancel'), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -405,7 +406,7 @@ class _AddWorkDayPageState extends State<AddWorkDayPage> {
                       ),
                       onPressed: _save,
                       icon: const Icon(Icons.check, size: 26),
-                      label: const Text('Guardar', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+                      label: Text(context.tr('save'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
                     ),
                   ),
                 ],

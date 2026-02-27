@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../../core/localization/app_localizations.dart';
+import '../../../core/localization/locale_controller.dart';
 import '../../../core/widgets/main_bottom_nav.dart';
 import '../../../database/local_database.dart';
 import '../../onboarding/contacts_prompt_page.dart';
@@ -17,8 +19,8 @@ class SettingsPage extends StatefulWidget {
 class _SettingsPageState extends State<SettingsPage> {
   final _db = LocalDatabase();
   final _contactsRepo = ContactsRepositoryImpl();
+  final _localeController = LocaleController.instance;
 
-  String _selectedLanguage = 'Español';
   int _contactsCount = 0;
   int _daysCount = 0;
 
@@ -55,11 +57,11 @@ class _SettingsPageState extends State<SettingsPage> {
     final ok = await showDialog<bool>(
           context: context,
           builder: (ctx) => AlertDialog(
-            title: const Text('Clear All Data'),
-            content: const Text('Esta acción eliminará contactos y días trabajados. ¿Deseas continuar?'),
+            title: Text(context.tr('clearAllDataTitle')),
+            content: Text(context.tr('clearAllDataConfirm')),
             actions: [
-              TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
-              TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Eliminar')),
+              TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(context.tr('cancel'))),
+              TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text(context.tr('delete'))),
             ],
           ),
         ) ??
@@ -78,15 +80,16 @@ class _SettingsPageState extends State<SettingsPage> {
 
   @override
   Widget build(BuildContext context) {
+    final selectedCode = _localeController.locale.languageCode;
     return Scaffold(
       backgroundColor: const Color(0xFF05071C),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 14, 16, 18),
           children: [
-            const Text(
-              'Ajustes',
-              style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w700),
+            Text(
+              context.tr('settings'),
+              style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 10),
             const Divider(color: Color(0xFF262A4E), height: 1),
@@ -96,27 +99,27 @@ class _SettingsPageState extends State<SettingsPage> {
                 children: [
                   _LanguageTile(
                     flag: '🇺🇸',
-                    label: 'English',
-                    selected: _selectedLanguage == 'English',
-                    onTap: () => setState(() => _selectedLanguage = 'English'),
+                    label: context.tr('english'),
+                    selected: selectedCode == 'en',
+                    onTap: () => _localeController.setLocale(const Locale('en')),
                   ),
                   _LanguageTile(
                     flag: '🇪🇸',
-                    label: 'Español',
-                    selected: _selectedLanguage == 'Español',
-                    onTap: () => setState(() => _selectedLanguage = 'Español'),
+                    label: context.tr('spanish'),
+                    selected: selectedCode == 'es',
+                    onTap: () => _localeController.setLocale(const Locale('es')),
                   ),
                   _LanguageTile(
                     flag: '🇧🇷',
-                    label: 'Português',
-                    selected: _selectedLanguage == 'Português',
-                    onTap: () => setState(() => _selectedLanguage = 'Português'),
+                    label: context.tr('portuguese'),
+                    selected: selectedCode == 'pt',
+                    onTap: () => _localeController.setLocale(const Locale('pt')),
                   ),
                 ],
               ),
             ),
             const SizedBox(height: 18),
-            const Text('ACERCA DE', style: TextStyle(color: Colors.white70, fontSize: 16, fontWeight: FontWeight.w700)),
+            Text(context.tr('about'), style: const TextStyle(color: Colors.white70, fontSize: 16, fontWeight: FontWeight.w700)),
             const SizedBox(height: 10),
             _SettingsBlock(
               child: Column(
@@ -124,27 +127,27 @@ class _SettingsPageState extends State<SettingsPage> {
                   ListTile(
                     leading: const Icon(Icons.people, color: Color(0xFF5AA8FF), size: 34),
                     title: Text('$_contactsCount', style: const TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.w700)),
-                    subtitle: const Text('Clientes Frecuentes', style: TextStyle(color: Colors.white70, fontSize: 17)),
+                    subtitle: Text(context.tr('frequentClients'), style: const TextStyle(color: Colors.white70, fontSize: 17)),
                   ),
                   const Divider(color: Color(0xFF2B2D50), height: 1),
                   ListTile(
                     leading: const Icon(Icons.calendar_month, color: Color(0xFF2ED66D), size: 34),
                     title: Text('$_daysCount', style: const TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.w700)),
-                    subtitle: const Text('Días Trabajados', style: TextStyle(color: Colors.white70, fontSize: 17)),
+                    subtitle: Text(context.tr('workedDays'), style: const TextStyle(color: Colors.white70, fontSize: 17)),
                   ),
                 ],
               ),
             ),
             const SizedBox(height: 16),
             _SettingsBlock(
-              child: const ListTile(
-                leading: Icon(Icons.info_outline, color: Colors.white70, size: 34),
-                title: Text('Versión', style: TextStyle(color: Colors.white70, fontSize: 16)),
-                subtitle: Text('1.0.0', style: TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.w700)),
+              child: ListTile(
+                leading: const Icon(Icons.info_outline, color: Colors.white70, size: 34),
+                title: Text(context.tr('version'), style: const TextStyle(color: Colors.white70, fontSize: 16)),
+                subtitle: const Text('1.0.0', style: TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.w700)),
               ),
             ),
             const SizedBox(height: 16),
-            const Text('DANGER ZONE', style: TextStyle(color: Color(0xFFFF4A4A), fontSize: 18, fontWeight: FontWeight.w700)),
+            Text(context.tr('dangerZone'), style: const TextStyle(color: Color(0xFFFF4A4A), fontSize: 18, fontWeight: FontWeight.w700)),
             const SizedBox(height: 10),
             OutlinedButton.icon(
               style: OutlinedButton.styleFrom(
@@ -156,7 +159,7 @@ class _SettingsPageState extends State<SettingsPage> {
               ),
               onPressed: _clearAllData,
               icon: const Icon(Icons.delete_outline, size: 30),
-              label: const Text('Clear All Data', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700)),
+              label: Text(context.tr('clearAllData'), style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700)),
             )
           ],
         ),

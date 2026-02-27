@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/widgets/main_bottom_nav.dart';
 import '../../contacts/data/contacts_repository.dart';
 import '../../statistics/presentation/statistics_page.dart';
@@ -101,7 +102,7 @@ class _WorkDayHistoryPageState extends State<WorkDayHistoryPage> {
                 onChanged: (_) => setState(() {}),
                 style: const TextStyle(color: Colors.white),
                 decoration: InputDecoration(
-                  hintText: 'Buscar contactos...',
+                  hintText: context.tr('searchContacts'),
                   hintStyle: const TextStyle(color: Colors.white54),
                   prefixIcon: const Icon(Icons.search, color: Colors.white54),
                   filled: true,
@@ -124,7 +125,7 @@ class _WorkDayHistoryPageState extends State<WorkDayHistoryPage> {
                       itemBuilder: (context, i) {
                         final key = entries[i].key;
                         final list = [...entries[i].value]..sort((a, b) => b.date.compareTo(a.date));
-                        final contactName = key == '__no_contact__' ? 'Sin contacto' : (_contactNames[key] ?? 'Contacto');
+                        final contactName = key == '__no_contact__' ? context.tr('withoutContact') : (_contactNames[key] ?? context.tr('contact'));
                         final total = list.fold<double>(0.0, (p, e) => p + e.amount);
 
                         return Column(
@@ -168,11 +169,11 @@ class _WorkDayHistoryPageState extends State<WorkDayHistoryPage> {
                                     final ok = await showDialog<bool>(
                                           context: context,
                                           builder: (ctx) => AlertDialog(
-                                            title: const Text('Eliminar registro'),
-                                            content: const Text('¿Seguro que deseas eliminar este día?'),
+                                            title: Text(context.tr('deleteRecord')),
+                                            content: Text(context.tr('confirmDeleteDay')),
                                             actions: [
-                                              TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
-                                              TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Eliminar')),
+                                              TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(context.tr('cancel'))),
+                                              TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text(context.tr('delete'))),
                                             ],
                                           ),
                                         ) ??
@@ -181,7 +182,7 @@ class _WorkDayHistoryPageState extends State<WorkDayHistoryPage> {
                                     final res = await repo.deleteWorkDay(work.id);
                                     if (!mounted) return;
                                     res.fold(
-                                      (l) => ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('No se pudo eliminar'))),
+                                      (l) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.tr('couldNotDelete')))),
                                       (r) => _load(),
                                     );
                                   },

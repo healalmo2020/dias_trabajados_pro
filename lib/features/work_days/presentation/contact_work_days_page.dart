@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../work_days/domain/work_day_model.dart';
 import '../../work_days/data/work_days_repository.dart';
 import 'add_work_day_page.dart';
@@ -51,7 +52,7 @@ class _ContactWorkDaysPageState extends State<ContactWorkDaysPage> {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    '\$${total.toStringAsFixed(2)} • ${items.length} días',
+                    '\$${total.toStringAsFixed(2)} • ${items.length} ${items.length == 1 ? context.tr('day') : context.tr('days')}',
                     style: const TextStyle(color: Color(0xFF2ED66D), fontSize: 16, fontWeight: FontWeight.w600),
                   )
                 ],
@@ -78,11 +79,11 @@ class _ContactWorkDaysPageState extends State<ContactWorkDaysPage> {
                             final confirm = await showDialog<bool>(
                                   context: context,
                                   builder: (ctx) => AlertDialog(
-                                    title: const Text('Eliminar registro'),
-                                    content: const Text('¿Eliminar este día de trabajo?'),
+                                    title: Text(context.tr('deleteRecord')),
+                                    content: Text(context.tr('deleteWorkDayQuestion')),
                                     actions: [
-                                      TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: const Text('Cancelar')),
-                                      TextButton(onPressed: () => Navigator.of(ctx).pop(true), child: const Text('Eliminar')),
+                                      TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: Text(context.tr('cancel'))),
+                                      TextButton(onPressed: () => Navigator.of(ctx).pop(true), child: Text(context.tr('delete'))),
                                     ],
                                   ),
                                 ) ??
@@ -91,7 +92,7 @@ class _ContactWorkDaysPageState extends State<ContactWorkDaysPage> {
                             final res = await repo.deleteWorkDay(work.id);
                             if (!mounted) return;
                             res.fold(
-                              (l) => ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Error eliminando'))),
+                              (l) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.tr('errorDeleting')))),
                               (r) => _load(),
                             );
                           },
