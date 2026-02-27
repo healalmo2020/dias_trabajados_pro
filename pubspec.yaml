@@ -1,0 +1,26 @@
+name: dias_trabajados_pro
+description: "A new Flutter project."
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.11.0
+
+dependencies:
+  dartz: ^0.10.1
+  flutter:
+    sdk: flutter
+  sqflite: ^2.2.8
+  path_provider: ^2.0.15
+  permission_handler: ^12.0.1
+  contacts_service: ^0.6.3
+  intl: ^0.20.2
+  uuid: ^4.5.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
