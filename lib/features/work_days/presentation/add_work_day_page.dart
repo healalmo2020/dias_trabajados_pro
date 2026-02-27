@@ -295,7 +295,15 @@ class _AddWorkDayPageState extends State<AddWorkDayPage> {
                 ),
               const SizedBox(height: 18),
               InkWell(
-                onTap: () => setState(() => _showAdvanced = !_showAdvanced),
+                onTap: () {
+                  setState(() {
+                    _showAdvanced = !_showAdvanced;
+                    if (_showAdvanced) {
+                      _type = 'produccion';
+                      _half = false;
+                    }
+                  });
+                },
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
@@ -322,48 +330,22 @@ class _AddWorkDayPageState extends State<AddWorkDayPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      InkWell(
-                        borderRadius: BorderRadius.circular(16),
-                        onTap: () {
-                          setState(() {
-                            _type = 'produccion';
-                            _half = false;
-                          });
-                        },
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
-                          decoration: BoxDecoration(
-                            color: _type == 'produccion' ? const Color(0xFF5AA8FF) : const Color(0xFF323463),
-                            borderRadius: BorderRadius.circular(16),
-                          ),
-                          child: Row(
-                            children: const [
-                              Icon(Icons.construction, color: Colors.white, size: 32),
-                              SizedBox(width: 14),
-                              Text('Editar', style: TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w500)),
-                            ],
+                      TextFormField(
+                        controller: _amountController,
+                        style: const TextStyle(color: Colors.white),
+                        decoration: InputDecoration(
+                          labelText: 'Monto Producción',
+                          labelStyle: const TextStyle(color: Colors.white70),
+                          filled: true,
+                          fillColor: const Color(0xFF10122A),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide.none,
                           ),
                         ),
+                        keyboardType: TextInputType.number,
+                        onSaved: (v) => _amount = double.tryParse(v ?? '') ?? _amount,
                       ),
-                      if (_type == 'produccion') ...[
-                        const SizedBox(height: 12),
-                        TextFormField(
-                          controller: _amountController,
-                          style: const TextStyle(color: Colors.white),
-                          decoration: InputDecoration(
-                            labelText: 'Monto Producción',
-                            labelStyle: const TextStyle(color: Colors.white70),
-                            filled: true,
-                            fillColor: const Color(0xFF10122A),
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
-                              borderSide: BorderSide.none,
-                            ),
-                          ),
-                          keyboardType: TextInputType.number,
-                          onSaved: (v) => _amount = double.tryParse(v ?? '') ?? _amount,
-                        ),
-                      ],
                     ],
                   ),
                 ),
