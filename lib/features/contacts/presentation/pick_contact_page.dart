@@ -6,7 +6,9 @@ import '../domain/contact_model.dart';
 import 'select_contacts_page.dart';
 
 class PickContactPage extends StatefulWidget {
-  const PickContactPage({super.key});
+  final bool enableSelection;
+
+  const PickContactPage({super.key, this.enableSelection = true});
 
   @override
   State<PickContactPage> createState() => _PickContactPageState();
@@ -95,7 +97,7 @@ class _PickContactPageState extends State<PickContactPage> {
                               margin: const EdgeInsets.only(bottom: 10),
                               child: InkWell(
                                 borderRadius: BorderRadius.circular(16),
-                                onTap: () => Navigator.of(context).pop(contact),
+                                onTap: widget.enableSelection ? () => Navigator.of(context).pop(contact) : null,
                                 child: Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                                   decoration: BoxDecoration(

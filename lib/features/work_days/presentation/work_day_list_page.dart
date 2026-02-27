@@ -6,6 +6,7 @@ import '../../work_days/domain/work_day_model.dart';
 import '../../contacts/data/contacts_repository.dart';
 import '../../statistics/presentation/statistics_page.dart';
 import '../../settings/presentation/settings_page.dart';
+import '../../contacts/presentation/pick_contact_page.dart';
 import 'add_work_day_page.dart';
 import 'contact_work_days_page.dart';
 import 'history_page.dart';
@@ -65,6 +66,10 @@ class _WorkDayListPageState extends State<WorkDayListPage> {
     }
     if (index == 2) {
       Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const WorkDayHistoryPage()));
+      return;
+    }
+    if (index == 3) {
+      Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PickContactPage(enableSelection: false)));
       return;
     }
     Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const SettingsPage()));

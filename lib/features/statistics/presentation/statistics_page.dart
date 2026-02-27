@@ -3,6 +3,7 @@ import '../../../core/localization/app_localizations.dart';
 import '../../../core/widgets/main_bottom_nav.dart';
 import '../../contacts/data/contacts_repository.dart';
 import '../../work_days/domain/work_day_model.dart';
+import '../../contacts/presentation/pick_contact_page.dart';
 import '../../settings/presentation/settings_page.dart';
 import '../../work_days/data/work_days_repository.dart';
 import '../../work_days/presentation/history_page.dart';
@@ -47,6 +48,10 @@ class _StatisticsPageState extends State<StatisticsPage> {
     }
     if (index == 2) {
       Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const WorkDayHistoryPage()));
+      return;
+    }
+    if (index == 3) {
+      Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PickContactPage(enableSelection: false)));
       return;
     }
     Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const SettingsPage()));

@@ -45,6 +45,11 @@ class MainBottomNav extends StatelessWidget {
             label: context.tr('history'),
           ),
           BottomNavigationBarItem(
+            icon: const Icon(Icons.contacts_rounded),
+            activeIcon: const Icon(Icons.contacts_rounded),
+            label: context.tr('contacts'),
+          ),
+          BottomNavigationBarItem(
             icon: const Icon(Icons.settings_rounded),
             activeIcon: const Icon(Icons.settings_rounded),
             label: context.tr('settings'),

@@ -125,6 +125,10 @@ class _AddWorkDayPageState extends State<AddWorkDayPage> {
       Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const WorkDayHistoryPage()));
       return;
     }
+    if (index == 3) {
+      Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PickContactPage(enableSelection: false)));
+      return;
+    }
     Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const SettingsPage()));
   }
 

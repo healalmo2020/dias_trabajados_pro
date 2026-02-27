@@ -5,6 +5,7 @@ import '../../../core/widgets/main_bottom_nav.dart';
 import '../../../database/local_database.dart';
 import '../../onboarding/contacts_prompt_page.dart';
 import '../../contacts/data/contacts_repository.dart';
+import '../../contacts/presentation/pick_contact_page.dart';
 import '../../statistics/presentation/statistics_page.dart';
 import '../../work_days/presentation/history_page.dart';
 import '../../work_days/presentation/work_day_list_page.dart';
@@ -41,7 +42,7 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   void _onNavTap(BuildContext context, int index) {
-    if (index == 3) return;
+    if (index == 4) return;
     if (index == 0) {
       Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const WorkDayListPage()));
       return;
@@ -50,25 +51,37 @@ class _SettingsPageState extends State<SettingsPage> {
       Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const StatisticsPage()));
       return;
     }
-    Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const WorkDayHistoryPage()));
+    if (index == 2) {
+      Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const WorkDayHistoryPage()));
+      return;
+    }
+    Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PickContactPage(enableSelection: false)));
   }
 
   Future<void> _clearAllData() async {
-    final ok = await showDialog<bool>(
+    final action = await showDialog<String>(
           context: context,
           builder: (ctx) => AlertDialog(
             title: Text(context.tr('clearAllDataTitle')),
-            content: Text(context.tr('clearAllDataConfirm')),
+            content: Text(context.tr('clearDataActionPrompt')),
             actions: [
-              TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(context.tr('cancel'))),
-              TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text(context.tr('delete'))),
+              TextButton(onPressed: () => Navigator.pop(ctx, 'cancel'), child: Text(context.tr('cancel'))),
+              TextButton(onPressed: () => Navigator.pop(ctx, 'days'), child: Text(context.tr('deleteOnlyDays'))),
+              TextButton(onPressed: () => Navigator.pop(ctx, 'all'), child: Text(context.tr('deleteAll'))),
             ],
           ),
-        ) ??
-        false;
+        );
 
-    if (!ok) return;
+    if (action == null || action == 'cancel') return;
+
     final db = await _db.database;
+    if (action == 'days') {
+      await db.delete('work_days');
+      if (!mounted) return;
+      await _loadCounts();
+      return;
+    }
+
     await db.delete('work_days');
     await db.delete('contacts');
     if (!mounted) return;
@@ -165,7 +178,7 @@ class _SettingsPageState extends State<SettingsPage> {
         ),
       ),
       bottomNavigationBar: MainBottomNav(
-        currentIndex: 3,
+        currentIndex: 4,
         onTap: (i) => _onNavTap(context, i),
       ),
     );
