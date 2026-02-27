@@ -32,6 +32,7 @@ class _AddWorkDayPageState extends State<AddWorkDayPage> {
   final repo = WorkDaysRepositoryImpl();
   final _contactsRepo = ContactsRepositoryImpl();
   late TextEditingController _amountController;
+  late FocusNode _amountFocusNode;
   bool _showAdvanced = false;
   bool _showWorkDayType = true;
 
@@ -55,6 +56,14 @@ class _AddWorkDayPageState extends State<AddWorkDayPage> {
       _loadLastContact();
     }
     _amountController = TextEditingController(text: _amount.toStringAsFixed(0));
+    _amountFocusNode = FocusNode();
+  }
+
+  @override
+  void dispose() {
+    _amountFocusNode.dispose();
+    _amountController.dispose();
+    super.dispose();
   }
 
   Future<void> _loadContactName(String id) async {
@@ -143,6 +152,11 @@ class _AddWorkDayPageState extends State<AddWorkDayPage> {
   String _formatLongDate(DateTime date) {
     const months = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
     return '${date.day} ${months[date.month - 1]} ${date.year}';
+  }
+
+  void _focusAndSelectAmount() {
+    _amountFocusNode.requestFocus();
+    _amountController.selection = TextSelection(baseOffset: 0, extentOffset: _amountController.text.length);
   }
 
   Future<void> _save() async {
@@ -303,6 +317,12 @@ class _AddWorkDayPageState extends State<AddWorkDayPage> {
                       _half = false;
                     }
                   });
+                  if (_showAdvanced) {
+                    WidgetsBinding.instance.addPostFrameCallback((_) {
+                      if (!mounted) return;
+                      _focusAndSelectAmount();
+                    });
+                  }
                 },
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -332,6 +352,7 @@ class _AddWorkDayPageState extends State<AddWorkDayPage> {
                     children: [
                       TextFormField(
                         controller: _amountController,
+                        focusNode: _amountFocusNode,
                         style: const TextStyle(color: Colors.white),
                         decoration: InputDecoration(
                           labelText: 'Monto Producción',
@@ -344,6 +365,7 @@ class _AddWorkDayPageState extends State<AddWorkDayPage> {
                           ),
                         ),
                         keyboardType: TextInputType.number,
+                        onTap: _focusAndSelectAmount,
                         onSaved: (v) => _amount = double.tryParse(v ?? '') ?? _amount,
                       ),
                     ],
