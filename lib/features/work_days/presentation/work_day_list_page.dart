@@ -94,7 +94,15 @@ class _WorkDayListPageState extends State<WorkDayListPage> {
         .where((e) => e.date.year == now.year && e.date.month == now.month)
         .toList();
     final monthTotal = thisMonth.fold<double>(0.0, (p, e) => p + e.amount);
-    final recent = [...items]..sort((a, b) => b.date.compareTo(a.date));
+    final sortedRecent = [...items]..sort((a, b) => b.date.compareTo(a.date));
+    final recentByContact = <WorkDayModel>[];
+    final seenContacts = <String>{};
+    for (final work in sortedRecent) {
+      final contactKey = work.contactId ?? '__no_contact__';
+      if (seenContacts.contains(contactKey)) continue;
+      seenContacts.add(contactKey);
+      recentByContact.add(work);
+    }
 
     return Scaffold(
       backgroundColor: const Color(0xFF05071C),
@@ -180,7 +188,7 @@ class _WorkDayListPageState extends State<WorkDayListPage> {
                 ),
               ),
               const SizedBox(height: 12),
-              if (recent.isEmpty)
+              if (recentByContact.isEmpty)
                 const Padding(
                   padding: EdgeInsets.symmetric(vertical: 20),
                   child: Text(
@@ -189,7 +197,7 @@ class _WorkDayListPageState extends State<WorkDayListPage> {
                   ),
                 )
               else
-                ...recent.take(6).map((work) {
+                ...recentByContact.take(6).map((work) {
                   final contactName = work.contactId == null
                       ? 'Sin contacto'
                       : (_contactNames[work.contactId] ?? 'Contacto');
