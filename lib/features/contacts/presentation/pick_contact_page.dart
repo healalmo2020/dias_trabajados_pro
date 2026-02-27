@@ -1,14 +1,20 @@
 import 'package:flutter/material.dart';
 import '../../../core/localization/app_localizations.dart';
+import '../../../core/widgets/main_bottom_nav.dart';
 import '../data/contacts_repository.dart';
 import '../../work_days/data/work_days_repository.dart';
 import '../domain/contact_model.dart';
 import 'select_contacts_page.dart';
+import '../../work_days/presentation/work_day_list_page.dart';
+import '../../statistics/presentation/statistics_page.dart';
+import '../../work_days/presentation/history_page.dart';
+import '../../settings/presentation/settings_page.dart';
 
 class PickContactPage extends StatefulWidget {
   final bool enableSelection;
+  final bool asMainTab;
 
-  const PickContactPage({super.key, this.enableSelection = true});
+  const PickContactPage({super.key, this.enableSelection = true, this.asMainTab = false});
 
   @override
   State<PickContactPage> createState() => _PickContactPageState();
@@ -44,6 +50,28 @@ class _PickContactPageState extends State<PickContactPage> {
     });
   }
 
+  /// Navegación inferior para usar Contactos como pestaña principal.
+  void _onNavTap(int index) {
+    switch (index) {
+      case 0:
+        Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const WorkDayListPage()));
+        return;
+      case 1:
+        Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const StatisticsPage()));
+        return;
+      case 2:
+        Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const WorkDayHistoryPage()));
+        return;
+      case 3:
+        return;
+      case 4:
+        Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const SettingsPage()));
+        return;
+      default:
+        return;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -55,11 +83,13 @@ class _PickContactPageState extends State<PickContactPage> {
               padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
               child: Row(
                 children: [
-                  IconButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white70, size: 20),
-                  ),
-                  const SizedBox(width: 4),
+                  if (!widget.asMainTab) ...[
+                    IconButton(
+                      onPressed: () => Navigator.of(context).pop(),
+                      icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white70, size: 20),
+                    ),
+                    const SizedBox(width: 4),
+                  ],
                   Expanded(
                     child: Text(
                       context.tr('selectContact'),
@@ -168,6 +198,7 @@ class _PickContactPageState extends State<PickContactPage> {
           ],
         ),
       ),
+      bottomNavigationBar: widget.asMainTab ? MainBottomNav(currentIndex: 3, onTap: _onNavTap) : null,
     );
   }
 }

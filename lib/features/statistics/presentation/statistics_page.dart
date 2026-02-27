@@ -53,7 +53,9 @@ class _StatisticsPageState extends State<StatisticsPage> {
         Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const WorkDayHistoryPage()));
         return;
       case 3:
-        Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PickContactPage(enableSelection: false)));
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute(builder: (_) => const PickContactPage(enableSelection: false, asMainTab: true)),
+        );
         return;
       case 4:
         Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const SettingsPage()));

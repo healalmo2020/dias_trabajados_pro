@@ -65,7 +65,9 @@ class _WorkDayHistoryPageState extends State<WorkDayHistoryPage> {
       case 2:
         return;
       case 3:
-        Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PickContactPage(enableSelection: false)));
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute(builder: (_) => const PickContactPage(enableSelection: false, asMainTab: true)),
+        );
         return;
       case 4:
         Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const SettingsPage()));
