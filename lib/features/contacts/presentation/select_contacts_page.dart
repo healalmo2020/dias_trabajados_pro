@@ -113,6 +113,11 @@ class _SelectContactsPageState extends State<SelectContactsPage> {
               padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
               child: Row(
                 children: [
+                  IconButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white70, size: 20),
+                  ),
+                  const SizedBox(width: 4),
                   Expanded(
                     child: Text(
                       context.tr('addPatterns'),
