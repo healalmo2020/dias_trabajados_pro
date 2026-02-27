@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import '../../work_days/domain/work_day_model.dart';
 import '../../work_days/data/work_days_repository.dart';
-import '../../contacts/data/contacts_repository.dart';
 import 'add_work_day_page.dart';
-import '../../../core/utils/date_utils.dart';
+import 'widgets/work_day_entry_card.dart';
 
 class ContactWorkDaysPage extends StatefulWidget {
   final String? contactId;
@@ -16,7 +15,6 @@ class ContactWorkDaysPage extends StatefulWidget {
 
 class _ContactWorkDaysPageState extends State<ContactWorkDaysPage> {
   final repo = WorkDaysRepositoryImpl();
-  final contactsRepo = ContactsRepositoryImpl();
   List<WorkDayModel> items = [];
 
   @override
@@ -35,70 +33,82 @@ class _ContactWorkDaysPageState extends State<ContactWorkDaysPage> {
 
   @override
   Widget build(BuildContext context) {
+    final total = items.fold<double>(0.0, (p, e) => p + e.amount);
+
     return Scaffold(
-      appBar: AppBar(title: Text(widget.contactName)),
-      body: items.isEmpty
-          ? const Center(child: Text('No hay días para este contacto'))
-          : ListView.builder(
-              padding: const EdgeInsets.all(12),
-              itemCount: items.length,
-              itemBuilder: (context, i) {
-                final w = items[i];
-                return Card(
-                  margin: const EdgeInsets.symmetric(vertical: 8),
-                  child: ListTile(
-                    title: Text(formatShortDate(w.date.toLocal())),
-                    subtitle: Text('${w.type.replaceAll('_', ' ')} • ${w.amount.toStringAsFixed(0)}'),
-                    trailing: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(w.amount.toStringAsFixed(0)),
-                        PopupMenuButton<String>(
-                          onSelected: (v) async {
-                            if (v == 'edit') {
-                              await Navigator.of(context).push(MaterialPageRoute(builder: (_) => AddWorkDayPage(workDay: w)));
-                              await _load();
-                            } else if (v == 'delete') {
-                              final confirm = await showDialog<bool>(
-                                context: context,
-                                builder: (ctx) => AlertDialog(
-                                  title: const Text('Confirmar eliminación'),
-                                  content: const Text('¿Eliminar este día de trabajo?'),
-                                  actions: [
-                                    TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: const Text('Cancelar')),
-                                    TextButton(onPressed: () => Navigator.of(ctx).pop(true), child: const Text('Eliminar')),
-                                  ],
-                                ),
-                              );
-                              if (confirm != true) return;
-                              final res = await repo.deleteWorkDay(w.id);
-                              res.fold((l) {
-                                if (!mounted) return;
-                                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Error eliminando')));
-                              }, (r) {
-                                if (!mounted) return;
-                                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Día eliminado')));
-                                _load();
-                              });
-                            }
-                          },
-                          itemBuilder: (_) => const [
-                            PopupMenuItem(value: 'edit', child: Text('Editar')),
-                            PopupMenuItem(value: 'delete', child: Text('Eliminar')),
-                          ],
-                        )
-                      ],
-                    ),
+      backgroundColor: const Color(0xFF05071C),
+      body: SafeArea(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    widget.contactName,
+                    style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w700),
                   ),
-                );
-              },
+                  const SizedBox(height: 8),
+                  Text(
+                    '\$${total.toStringAsFixed(2)} • ${items.length} días',
+                    style: const TextStyle(color: Color(0xFF2ED66D), fontSize: 16, fontWeight: FontWeight.w600),
+                  )
+                ],
+              ),
             ),
+            const Divider(color: Color(0xFF262A4E), height: 1),
+            Expanded(
+              child: items.isEmpty
+                  ? const Center(
+                      child: Text('No hay días para este contacto', style: TextStyle(color: Colors.white70)),
+                    )
+                  : ListView.builder(
+                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                      itemCount: items.length,
+                      itemBuilder: (context, i) {
+                        final work = items[i];
+                        return WorkDayEntryCard(
+                          workDay: work,
+                          onEdit: () async {
+                            await Navigator.of(context).push(MaterialPageRoute(builder: (_) => AddWorkDayPage(workDay: work)));
+                            await _load();
+                          },
+                          onDelete: () async {
+                            final confirm = await showDialog<bool>(
+                                  context: context,
+                                  builder: (ctx) => AlertDialog(
+                                    title: const Text('Eliminar registro'),
+                                    content: const Text('¿Eliminar este día de trabajo?'),
+                                    actions: [
+                                      TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: const Text('Cancelar')),
+                                      TextButton(onPressed: () => Navigator.of(ctx).pop(true), child: const Text('Eliminar')),
+                                    ],
+                                  ),
+                                ) ??
+                                false;
+                            if (!confirm) return;
+                            final res = await repo.deleteWorkDay(work.id);
+                            if (!mounted) return;
+                            res.fold(
+                              (l) => ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Error eliminando'))),
+                              (r) => _load(),
+                            );
+                          },
+                        );
+                      },
+                    ),
+            ),
+          ],
+        ),
+      ),
       floatingActionButton: FloatingActionButton(
+        backgroundColor: const Color(0xFF5AA8FF),
         onPressed: () async {
-          await Navigator.of(context).push(MaterialPageRoute(builder: (_) => AddWorkDayPage(workDay: null)));
+          await Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AddWorkDayPage()));
           await _load();
         },
-        child: const Icon(Icons.add),
+        child: const Icon(Icons.add, color: Colors.white),
       ),
     );
   }
