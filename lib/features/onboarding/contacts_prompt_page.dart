@@ -34,39 +34,86 @@ class _ContactsPromptPageState extends State<ContactsPromptPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(context.tr('welcome'))),
+      backgroundColor: const Color(0xFF05071C),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
-          : Padding(
-              padding: const EdgeInsets.all(24.0),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
+          : SafeArea(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 20),
                 children: [
-                  const Icon(Icons.person_search, size: 72, color: Colors.blueAccent),
-                  const SizedBox(height: 16),
-                  Text(context.tr('addContacts'), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-                  const SizedBox(height: 8),
-                  Text(context.tr('noContactsFound'), textAlign: TextAlign.center),
-                  const SizedBox(height: 24),
-                  ElevatedButton.icon(
-                    icon: const Icon(Icons.person_add),
-                    label: Text(context.tr('addContactsFromDevice')),
-                    onPressed: () async {
-                      await Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SelectContactsPage()));
-                      final count = await LocalDatabase().getContactsCount();
-                      if (!mounted) return;
-                      if (count > 0) {
-                        Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const AddWorkDayPage()));
-                      }
-                    },
+                  Text(
+                    context.tr('appTitle'),
+                    style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w700),
                   ),
-                  const SizedBox(height: 12),
-                  TextButton(
-                    onPressed: () {
-                      Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const AddWorkDayPage()));
-                    },
-                    child: Text(context.tr('skipWithoutContacts')),
-                  )
+                  const SizedBox(height: 10),
+                  const Divider(color: Color(0xFF262A4E), height: 1),
+                  const SizedBox(height: 24),
+                  Container(
+                    padding: const EdgeInsets.fromLTRB(18, 22, 18, 20),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF171734),
+                      borderRadius: BorderRadius.circular(18),
+                    ),
+                    child: Column(
+                      children: [
+                        const CircleAvatar(
+                          radius: 30,
+                          backgroundColor: Color(0xFF5AA8FF),
+                          child: Icon(Icons.person_search, color: Colors.white, size: 30),
+                        ),
+                        const SizedBox(height: 14),
+                        Text(
+                          context.tr('welcome'),
+                          style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w700),
+                        ),
+                        const SizedBox(height: 10),
+                        Text(
+                          context.tr('noContactsFound'),
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(color: Colors.white70, fontSize: 15, height: 1.35),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton.icon(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF5AA8FF),
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(vertical: 18),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                      ),
+                      icon: const Icon(Icons.person_add),
+                      label: Text(
+                        context.tr('addContactsFromDevice'),
+                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                      ),
+                      onPressed: () async {
+                        await Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SelectContactsPage()));
+                        final count = await LocalDatabase().getContactsCount();
+                        if (!mounted) return;
+                        if (count > 0) {
+                          Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const AddWorkDayPage()));
+                        }
+                      },
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  SizedBox(
+                    width: double.infinity,
+                    child: TextButton(
+                      style: TextButton.styleFrom(
+                        foregroundColor: Colors.white70,
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                      ),
+                      onPressed: () {
+                        Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const AddWorkDayPage()));
+                      },
+                      child: Text(context.tr('skipWithoutContacts')),
+                    ),
+                  ),
                 ],
               ),
             ),
