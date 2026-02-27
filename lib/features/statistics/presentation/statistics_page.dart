@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
+import '../../../core/widgets/main_bottom_nav.dart';
+import '../../settings/presentation/settings_page.dart';
 import '../../work_days/data/work_days_repository.dart';
+import '../../work_days/presentation/history_page.dart';
+import '../../work_days/presentation/work_day_list_page.dart';
 
 class StatisticsPage extends StatefulWidget {
   const StatisticsPage({super.key});
@@ -23,6 +27,19 @@ class _StatisticsPageState extends State<StatisticsPage> {
     setState(() => total = t);
   }
 
+  void _onNavTap(int index) {
+    if (index == 1) return;
+    if (index == 0) {
+      Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const WorkDayListPage()));
+      return;
+    }
+    if (index == 2) {
+      Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const WorkDayHistoryPage()));
+      return;
+    }
+    Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const SettingsPage()));
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -37,6 +54,7 @@ class _StatisticsPageState extends State<StatisticsPage> {
           ],
         ),
       ),
+      bottomNavigationBar: MainBottomNav(currentIndex: 1, onTap: _onNavTap),
     );
   }
 }

@@ -1,0 +1,42 @@
+import 'package:flutter/material.dart';
+
+class MainBottomNav extends StatelessWidget {
+  final int currentIndex;
+  final ValueChanged<int> onTap;
+
+  const MainBottomNav({
+    super.key,
+    required this.currentIndex,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return BottomNavigationBar(
+      currentIndex: currentIndex,
+      onTap: onTap,
+      type: BottomNavigationBarType.fixed,
+      backgroundColor: const Color(0xFF171734),
+      selectedItemColor: const Color(0xFF5AA8FF),
+      unselectedItemColor: Colors.white70,
+      items: const [
+        BottomNavigationBarItem(
+          icon: Icon(Icons.home_rounded),
+          label: 'Inicio',
+        ),
+        BottomNavigationBarItem(
+          icon: Icon(Icons.bar_chart_rounded),
+          label: 'Estadísticas',
+        ),
+        BottomNavigationBarItem(
+          icon: Icon(Icons.access_time_filled_rounded),
+          label: 'Historial',
+        ),
+        BottomNavigationBarItem(
+          icon: Icon(Icons.settings_rounded),
+          label: 'Ajustes',
+        ),
+      ],
+    );
+  }
+}

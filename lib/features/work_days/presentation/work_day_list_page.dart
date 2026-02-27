@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import '../../../core/widgets/main_bottom_nav.dart';
 import '../../work_days/data/work_days_repository.dart';
 import '../../work_days/domain/work_day_model.dart';
 import '../../contacts/data/contacts_repository.dart';
-import 'contact_work_days_page.dart';
+import '../../statistics/presentation/statistics_page.dart';
+import '../../settings/presentation/settings_page.dart';
 import 'add_work_day_page.dart';
+import 'history_page.dart';
 
 class WorkDayListPage extends StatefulWidget {
   const WorkDayListPage({super.key});
@@ -17,6 +20,21 @@ class _WorkDayListPageState extends State<WorkDayListPage> {
   List<WorkDayModel> items = [];
   Map<String, String> _contactNames = {};
   final _contactsRepo = ContactsRepositoryImpl();
+
+  static const _months = [
+    'ene',
+    'feb',
+    'mar',
+    'abr',
+    'may',
+    'jun',
+    'jul',
+    'ago',
+    'sep',
+    'oct',
+    'nov',
+    'dic',
+  ];
 
   @override
   void initState() {
@@ -37,50 +55,243 @@ class _WorkDayListPageState extends State<WorkDayListPage> {
     });
   }
 
+  void _onNavTap(int index) {
+    if (index == 0) return;
+    if (index == 1) {
+      Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const StatisticsPage()));
+      return;
+    }
+    if (index == 2) {
+      Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const WorkDayHistoryPage()));
+      return;
+    }
+    Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const SettingsPage()));
+  }
+
+  String _formatMoney(double value) => '\$${value.toStringAsFixed(2)}';
+
+  String _formatDate(DateTime date) {
+    return '${date.day} ${_months[date.month - 1]} ${date.year}';
+  }
+
+  String _typeLabel(String type) {
+    switch (type) {
+      case 'con_carro':
+        return 'Con Carro';
+      case 'sin_carro':
+        return 'Sin Carro';
+      case 'produccion':
+        return 'Producción';
+      default:
+        return type;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final now = DateTime.now();
+    final thisMonth = items
+        .where((e) => e.date.year == now.year && e.date.month == now.month)
+        .toList();
+    final monthTotal = thisMonth.fold<double>(0.0, (p, e) => p + e.amount);
+    final recent = [...items]..sort((a, b) => b.date.compareTo(a.date));
+
     return Scaffold(
-      appBar: AppBar(title: const Text('Días Trabajados')),
-      // group work days by contact
-      body: items.isEmpty
-          ? const Center(child: Text('Aún no hay días registrados'))
-          : Builder(builder: (context) {
-              final groups = <String, List<WorkDayModel>>{};
-              for (var w in items) {
-                final key = w.contactId ?? '__no_contact__';
-                groups.putIfAbsent(key, () => []).add(w);
-              }
-              final entries = groups.entries.toList();
-              return ListView.builder(
-                padding: const EdgeInsets.all(12),
-                itemCount: entries.length,
-                itemBuilder: (context, i) {
-                  final key = entries[i].key;
-                  final list = entries[i].value;
-                  final contactName = key == '__no_contact__' ? 'Sin contacto' : (_contactNames[key] ?? 'Contacto');
-                  final total = list.fold<double>(0.0, (p, e) => p + e.amount);
-                  return Card(
-                    margin: const EdgeInsets.symmetric(vertical: 8),
-                    child: ListTile(
-                      onTap: () async {
-                        await Navigator.of(context).push(MaterialPageRoute(builder: (_) => ContactWorkDaysPage(contactId: key == '__no_contact__' ? null : key, contactName: contactName)));
-                        await _load();
-                      },
-                      leading: CircleAvatar(child: Text(contactName.isNotEmpty ? contactName[0] : '-')),
-                      title: Text(contactName, style: const TextStyle(fontWeight: FontWeight.bold)),
-                      subtitle: Text('${list.length} días • Total: ${total.toStringAsFixed(0)}'),
-                      trailing: const Icon(Icons.chevron_right),
+      backgroundColor: const Color(0xFF05071C),
+      body: SafeArea(
+        child: RefreshIndicator(
+          onRefresh: _load,
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
+            children: [
+              const Text(
+                'Control de Jornadas',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 42,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 12),
+              const Divider(color: Color(0xFF262A4E), height: 1),
+              const SizedBox(height: 18),
+              Row(
+                children: [
+                  Expanded(
+                    child: _SummaryCard(
+                      icon: Icons.wallet,
+                      iconColor: const Color(0xFF5AA8FF),
+                      value: _formatMoney(monthTotal),
+                      label: 'Este Mes',
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: _SummaryCard(
+                      icon: Icons.calendar_month,
+                      iconColor: const Color(0xFF35D475),
+                      value: '${thisMonth.length}',
+                      label: 'Días Trabajados',
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 18),
+              InkWell(
+                borderRadius: BorderRadius.circular(20),
+                onTap: () async {
+                  await Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AddWorkDayPage()));
+                  await _load();
+                },
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 24),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF5AA8FF),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: const Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      CircleAvatar(
+                        radius: 18,
+                        backgroundColor: Colors.white,
+                        child: Icon(Icons.add, color: Color(0xFF5AA8FF), size: 26),
+                      ),
+                      SizedBox(width: 12),
+                      Text(
+                        'Agregar Día Trabajado',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 21,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 22),
+              const Text(
+                'Actividad Reciente',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 24,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 12),
+              if (recent.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 20),
+                  child: Text(
+                    'Aún no hay días registrados',
+                    style: TextStyle(color: Colors.white70, fontSize: 16),
+                  ),
+                )
+              else
+                ...recent.take(6).map((work) {
+                  final contactName = work.contactId == null
+                      ? 'Sin contacto'
+                      : (_contactNames[work.contactId] ?? 'Contacto');
+                  return Container(
+                    margin: const EdgeInsets.only(bottom: 12),
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF171734),
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                contactName,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                '${_formatDate(work.date)} • ${_typeLabel(work.type)}',
+                                style: const TextStyle(
+                                  color: Colors.white70,
+                                  fontSize: 16,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Text(
+                          _formatMoney(work.amount),
+                          style: const TextStyle(
+                            color: Color(0xFF2ED66D),
+                            fontSize: 22,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
                     ),
                   );
-                },
-              );
-            }),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () async {
-          await Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AddWorkDayPage()));
-          await _load();
-        },
-        child: const Icon(Icons.add),
+                }),
+            ],
+          ),
+        ),
+      ),
+      bottomNavigationBar: MainBottomNav(currentIndex: 0, onTap: _onNavTap),
+    );
+  }
+}
+
+class _SummaryCard extends StatelessWidget {
+  final IconData icon;
+  final Color iconColor;
+  final String value;
+  final String label;
+
+  const _SummaryCard({
+    required this.icon,
+    required this.iconColor,
+    required this.value,
+    required this.label,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+      decoration: BoxDecoration(
+        color: const Color(0xFF171734),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Column(
+        children: [
+          Icon(icon, color: iconColor, size: 32),
+          const SizedBox(height: 8),
+          Text(
+            value,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 24,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            label,
+            style: const TextStyle(
+              color: Colors.white70,
+              fontSize: 16,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ],
       ),
     );
   }
