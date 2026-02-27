@@ -84,13 +84,13 @@ class _WorkDayHistoryPageState extends State<WorkDayHistoryPage> {
       body: SafeArea(
         child: Column(
           children: [
-            const Padding(
+            Padding(
               padding: EdgeInsets.fromLTRB(16, 14, 16, 8),
               child: Align(
                 alignment: Alignment.centerLeft,
                 child: Text(
-                  'Historial de Trabajo',
-                  style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w700),
+                  context.tr('workHistoryTitle'),
+                  style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w700),
                 ),
               ),
             ),
@@ -116,8 +116,8 @@ class _WorkDayHistoryPageState extends State<WorkDayHistoryPage> {
             ),
             Expanded(
               child: entries.isEmpty
-                  ? const Center(
-                      child: Text('No hay resultados', style: TextStyle(color: Colors.white70, fontSize: 17)),
+                    ? Center(
+                      child: Text(context.tr('noResults'), style: const TextStyle(color: Colors.white70, fontSize: 17)),
                     )
                   : ListView.builder(
                       padding: const EdgeInsets.fromLTRB(16, 4, 16, 14),

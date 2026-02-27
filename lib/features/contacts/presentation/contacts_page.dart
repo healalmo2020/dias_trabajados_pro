@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../data/contacts_repository.dart';
 import '../domain/contact_model.dart';
 import '../../../core/utils/contacts_helper.dart';
@@ -29,7 +30,7 @@ class _ContactsPageState extends State<ContactsPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Contactos')),
+      appBar: AppBar(title: Text(context.tr('contacts'))),
       body: ListView.builder(
         itemCount: items.length,
         itemBuilder: (context, i) {

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:contacts_service/contacts_service.dart' as device_contacts;
+import '../../../core/localization/app_localizations.dart';
 import '../../../database/local_database.dart';
 import '../../work_days/presentation/work_day_list_page.dart';
 
@@ -78,7 +79,9 @@ class _SelectContactsPageState extends State<SelectContactsPage> {
     }
     print('Saved $saved contacts, skipped $skipped (already existing)');
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Guardados: $saved — Ignorados: $skipped')));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('${context.tr('saved')}: $saved — ${context.tr('skipped')}: $skipped')),
+    );
     // small delay so user can read the snackbar, then navigate
     await Future.delayed(const Duration(milliseconds: 600));
     if (!mounted) return;
@@ -96,7 +99,7 @@ class _SelectContactsPageState extends State<SelectContactsPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Agregar patrones')),
+      appBar: AppBar(title: Text(context.tr('addPatterns'))),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : Column(
@@ -108,7 +111,7 @@ class _SelectContactsPageState extends State<SelectContactsPage> {
                       Flexible(
                         flex: 1,
                         child: Text(
-                          'Contactos: ${_contacts.length}',
+                          '${context.tr('contactsCount')}: ${_contacts.length}',
                           overflow: TextOverflow.ellipsis,
                           maxLines: 1,
                         ),
@@ -117,7 +120,7 @@ class _SelectContactsPageState extends State<SelectContactsPage> {
                       Flexible(
                         flex: 1,
                         child: Text(
-                          'Seleccionados: ${_selected.values.where((v) => v).length}',
+                          '${context.tr('selectedCount')}: ${_selected.values.where((v) => v).length}',
                           overflow: TextOverflow.ellipsis,
                           maxLines: 1,
                         ),
@@ -130,11 +133,11 @@ class _SelectContactsPageState extends State<SelectContactsPage> {
                     padding: const EdgeInsets.all(12.0),
                     child: Column(
                       children: [
-                        const Text('Permiso de contactos denegado. Habilítalo en ajustes.'),
+                        Text(context.tr('contactsPermissionDenied')),
                         const SizedBox(height: 6),
                         ElevatedButton(
                           onPressed: () => openAppSettings(),
-                          child: const Text('Abrir ajustes'),
+                          child: Text(context.tr('openSettings')),
                         )
                       ],
                     ),
@@ -144,7 +147,7 @@ class _SelectContactsPageState extends State<SelectContactsPage> {
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   child: TextField(
                     controller: _searchController,
-                    decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: 'Buscar contacto'),
+                    decoration: InputDecoration(prefixIcon: const Icon(Icons.search), hintText: context.tr('searchContact')),
                     onChanged: (v) => setState(() => _search = v.toLowerCase()),
                   ),
                 ),
@@ -174,7 +177,7 @@ class _SelectContactsPageState extends State<SelectContactsPage> {
                           ? (c.phones!.first.value ?? '')
                           : '';
                       return CheckboxListTile(
-                        title: Text(c.displayName ?? 'Sin nombre'),
+                        title: Text(c.displayName ?? context.tr('noName')),
                         subtitle: Text(subtitle),
                         value: _selected[id] ?? false,
                         onChanged: (v) {
@@ -196,7 +199,7 @@ class _SelectContactsPageState extends State<SelectContactsPage> {
                       Expanded(
                         child: ElevatedButton(
                           onPressed: _selected.values.where((v) => v).isEmpty ? null : _saveSelected,
-                          child: const Text('Guardar seleccionados'),
+                          child: Text(context.tr('saveSelected')),
                         ),
                       )
                     ],

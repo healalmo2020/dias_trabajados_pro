@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../data/contacts_repository.dart';
 import '../../work_days/data/work_days_repository.dart';
 import '../domain/contact_model.dart';
@@ -44,10 +45,10 @@ class _PickContactPageState extends State<PickContactPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Seleccionar contacto'),
+        title: Text(context.tr('selectContact')),
         actions: [
           IconButton(
-            tooltip: 'Agregar contactos desde dispositivo',
+            tooltip: context.tr('addContactsFromDevice'),
             onPressed: () async {
               await Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SelectContactsPage()));
               _load();
@@ -59,7 +60,7 @@ class _PickContactPageState extends State<PickContactPage> {
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _contacts.isEmpty
-              ? Center(child: Text('No hay contactos guardados'))
+            ? Center(child: Text(context.tr('noSavedContacts')))
               : ListView.builder(
                   itemCount: _contacts.length,
                   itemBuilder: (context, index) {
@@ -70,16 +71,16 @@ class _PickContactPageState extends State<PickContactPage> {
                       onTap: () => Navigator.of(context).pop(c),
                       trailing: IconButton(
                         icon: const Icon(Icons.delete_outline, color: Colors.redAccent),
-                        tooltip: 'Eliminar contacto',
+                        tooltip: context.tr('deleteContact'),
                         onPressed: () async {
                           final confirm = await showDialog<bool>(
                             context: context,
                             builder: (ctx) => AlertDialog(
-                              title: const Text('Eliminar contacto'),
-                              content: Text('¿Eliminar a "${c.displayName}" de la base de datos?'),
+                              title: Text(context.tr('deleteContact')),
+                              content: Text(context.tr('deleteContactQuestion').replaceAll('{name}', c.displayName)),
                               actions: [
-                                TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: const Text('Cancelar')),
-                                TextButton(onPressed: () => Navigator.of(ctx).pop(true), child: const Text('Eliminar')),
+                                TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: Text(context.tr('cancel'))),
+                                TextButton(onPressed: () => Navigator.of(ctx).pop(true), child: Text(context.tr('delete'))),
                               ],
                             ),
                           );
@@ -90,11 +91,11 @@ class _PickContactPageState extends State<PickContactPage> {
                           final res = await repo.deleteContact(c.id);
                           res.fold((l) {
                             if (!mounted) return;
-                            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Error eliminando contacto')));
+                            ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.tr('errorDeletingContact'))));
                           }, (r) {
                             if (!mounted) return;
                             setState(() => _contacts.removeAt(index));
-                            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Contacto y sus días eliminados')));
+                            ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.tr('contactAndDaysDeleted'))));
                           });
                         },
                       ),
