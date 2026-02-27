@@ -24,7 +24,6 @@ class _SelectContactsPageState extends State<SelectContactsPage> {
   void initState() {
     super.initState();
     _searchController = TextEditingController();
-    _searchController = TextEditingController();
     _fetchContacts();
   }
 
@@ -32,7 +31,6 @@ class _SelectContactsPageState extends State<SelectContactsPage> {
     final status = await Permission.contacts.request();
     _permissionGranted = status.isGranted;
     if (!_permissionGranted) {
-      print('Contacts permission denied');
       setState(() {
         _contacts = [];
         _loading = false;
@@ -40,10 +38,8 @@ class _SelectContactsPageState extends State<SelectContactsPage> {
       return;
     }
 
-    print('Requesting device contacts...');
     final iterable = await device_contacts.ContactsService.getContacts(withThumbnails: false);
     final list = iterable.toList();
-    print('Fetched ${list.length} contacts from device');
     setState(() {
       _contacts = list;
       _selected.clear();
@@ -77,18 +73,25 @@ class _SelectContactsPageState extends State<SelectContactsPage> {
       await db.insertContact(contactMap);
       saved++;
     }
-    print('Saved $saved contacts, skipped $skipped (already existing)');
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text('${context.tr('saved')}: $saved — ${context.tr('skipped')}: $skipped')),
     );
-    // small delay so user can read the snackbar, then navigate
     await Future.delayed(const Duration(milliseconds: 600));
     if (!mounted) return;
     Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const WorkDayListPage()));
   }
 
-  
+  List<device_contacts.Contact> get _filteredContacts {
+    if (_search.isEmpty) return _contacts;
+    return _contacts.where((contact) {
+      final name = (contact.displayName ?? '').toLowerCase();
+      final phone = (contact.phones != null && contact.phones!.isNotEmpty)
+          ? (contact.phones!.first.value ?? '').toLowerCase()
+          : '';
+      return name.contains(_search) || phone.contains(_search);
+    }).toList();
+  }
 
   @override
   void dispose() {
@@ -98,115 +101,236 @@ class _SelectContactsPageState extends State<SelectContactsPage> {
 
   @override
   Widget build(BuildContext context) {
+    final selectedCount = _selected.values.where((v) => v).length;
+    final filtered = _filteredContacts;
+
     return Scaffold(
-      appBar: AppBar(title: Text(context.tr('addPatterns'))),
-      body: _loading
-          ? const Center(child: CircularProgressIndicator())
-          : Column(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                  child: Row(
-                    children: [
-                      Flexible(
-                        flex: 1,
-                        child: Text(
-                          '${context.tr('contactsCount')}: ${_contacts.length}',
-                          overflow: TextOverflow.ellipsis,
-                          maxLines: 1,
-                        ),
-                      ),
-                      const SizedBox(width: 20),
-                      Flexible(
-                        flex: 1,
-                        child: Text(
-                          '${context.tr('selectedCount')}: ${_selected.values.where((v) => v).length}',
-                          overflow: TextOverflow.ellipsis,
-                          maxLines: 1,
-                        ),
-                      ),
-                    ],
+      backgroundColor: const Color(0xFF05071C),
+      body: SafeArea(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      context.tr('addPatterns'),
+                      style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w700),
+                    ),
                   ),
+                  IconButton(
+                    onPressed: _fetchContacts,
+                    icon: const Icon(Icons.refresh_rounded, color: Color(0xFF5AA8FF)),
+                  ),
+                ],
+              ),
+            ),
+            const Divider(color: Color(0xFF262A4E), height: 1),
+            if (_loading)
+              const Expanded(child: Center(child: CircularProgressIndicator()))
+            else ...[
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: _InfoBadge(
+                        label: context.tr('contactsCount'),
+                        value: '${_contacts.length}',
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: _InfoBadge(
+                        label: context.tr('selectedCount'),
+                        value: '$selectedCount',
+                      ),
+                    ),
+                  ],
                 ),
-                if (!_permissionGranted)
-                  Padding(
-                    padding: const EdgeInsets.all(12.0),
+              ),
+              if (!_permissionGranted)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                  child: Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF171734),
+                      borderRadius: BorderRadius.circular(16),
+                    ),
                     child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(context.tr('contactsPermissionDenied')),
-                        const SizedBox(height: 6),
+                        Text(
+                          context.tr('contactsPermissionDenied'),
+                          style: const TextStyle(color: Colors.white70, fontSize: 14),
+                        ),
+                        const SizedBox(height: 10),
                         ElevatedButton(
-                          onPressed: () => openAppSettings(),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xFF5AA8FF),
+                            foregroundColor: Colors.white,
+                          ),
+                          onPressed: openAppSettings,
                           child: Text(context.tr('openSettings')),
                         )
                       ],
                     ),
                   ),
-                // search bar
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                  child: TextField(
-                    controller: _searchController,
-                    decoration: InputDecoration(prefixIcon: const Icon(Icons.search), hintText: context.tr('searchContact')),
-                    onChanged: (v) => setState(() => _search = v.toLowerCase()),
-                  ),
                 ),
-                // If no contacts are found, user can refresh or grant permission.
-                Expanded(
-                  child: ListView.builder(
-                    itemCount: (_search.isEmpty ? _contacts : _contacts.where((c) {
-                      final name = (c.displayName ?? '').toLowerCase();
-                      final phone = (c.phones != null && c.phones!.isNotEmpty)
-                          ? (c.phones!.first.value ?? '').toLowerCase()
-                          : '';
-                      return name.contains(_search) || phone.contains(_search);
-                    }).toList()).length,
-                    itemBuilder: (context, index) {
-                      final filtered = _search.isEmpty
-                          ? _contacts
-                          : _contacts.where((c) {
-                              final name = (c.displayName ?? '').toLowerCase();
-                              final phone = (c.phones != null && c.phones!.isNotEmpty)
-                                  ? (c.phones!.first.value ?? '').toLowerCase()
-                                  : '';
-                              return name.contains(_search) || phone.contains(_search);
-                            }).toList();
-                      final c = filtered[index];
-                      final id = c.identifier ?? (c.hashCode.toString());
-                      final subtitle = (c.phones != null && c.phones!.isNotEmpty)
-                          ? (c.phones!.first.value ?? '')
-                          : '';
-                      return CheckboxListTile(
-                        title: Text(c.displayName ?? context.tr('noName')),
-                        subtitle: Text(subtitle),
-                        value: _selected[id] ?? false,
-                        onChanged: (v) {
-                          setState(() => _selected[id] = v ?? false);
-                          // select search text when toggling
-                          _searchController.selection = TextSelection(
-                            baseOffset: 0,
-                            extentOffset: _searchController.text.length,
-                          );
-                        },
-                      );
-                    },
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                child: TextField(
+                  controller: _searchController,
+                  style: const TextStyle(color: Colors.white),
+                  decoration: InputDecoration(
+                    prefixIcon: const Icon(Icons.search, color: Colors.white54),
+                    hintText: context.tr('searchContact'),
+                    hintStyle: const TextStyle(color: Colors.white54),
+                    filled: true,
+                    fillColor: const Color(0xFF171734),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(16),
+                      borderSide: BorderSide.none,
+                    ),
                   ),
+                  onChanged: (v) => setState(() => _search = v.toLowerCase()),
                 ),
-                Padding(
-                  padding: const EdgeInsets.all(12.0),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: ElevatedButton(
-                          onPressed: _selected.values.where((v) => v).isEmpty ? null : _saveSelected,
-                          child: Text(context.tr('saveSelected')),
+              ),
+              Expanded(
+                child: filtered.isEmpty
+                    ? Center(
+                        child: Text(
+                          context.tr('noSavedContacts'),
+                          style: const TextStyle(color: Colors.white70, fontSize: 15),
                         ),
                       )
-                    ],
+                    : ListView.builder(
+                        padding: const EdgeInsets.fromLTRB(16, 6, 16, 8),
+                        itemCount: filtered.length,
+                        itemBuilder: (context, index) {
+                          final contact = filtered[index];
+                          final id = contact.identifier ?? (contact.hashCode.toString());
+                          final name = contact.displayName?.trim().isNotEmpty == true
+                              ? contact.displayName!.trim()
+                              : context.tr('noName');
+                          final phone = (contact.phones != null && contact.phones!.isNotEmpty)
+                              ? (contact.phones!.first.value ?? '')
+                              : '';
+                          final checked = _selected[id] ?? false;
+
+                          return Container(
+                            margin: const EdgeInsets.only(bottom: 10),
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF171734),
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                            child: Row(
+                              children: [
+                                CircleAvatar(
+                                  radius: 20,
+                                  backgroundColor: const Color(0xFF5AA8FF),
+                                  child: Text(
+                                    name.isEmpty ? '?' : name[0].toUpperCase(),
+                                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        name,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w600),
+                                      ),
+                                      if (phone.isNotEmpty)
+                                        Text(
+                                          phone,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: const TextStyle(color: Colors.white70, fontSize: 13),
+                                        ),
+                                    ],
+                                  ),
+                                ),
+                                Checkbox(
+                                  value: checked,
+                                  onChanged: (value) => setState(() => _selected[id] = value ?? false),
+                                  activeColor: const Color(0xFF5AA8FF),
+                                  checkColor: Colors.white,
+                                ),
+                              ],
+                            ),
+                          );
+                        },
+                      ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 6, 16, 16),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF37C85A),
+                      foregroundColor: Colors.white,
+                      disabledBackgroundColor: const Color(0xFF2A2C45),
+                      disabledForegroundColor: Colors.white38,
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                    ),
+                    onPressed: selectedCount == 0 ? null : _saveSelected,
+                    child: Text(
+                      context.tr('saveSelected'),
+                      style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+                    ),
                   ),
-                )
-              ],
+                ),
+              ),
+            ]
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _InfoBadge extends StatelessWidget {
+  final String label;
+  final String value;
+
+  const _InfoBadge({required this.label, required this.value});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: const Color(0xFF171734),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              label,
+              style: const TextStyle(color: Colors.white70, fontSize: 13),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
+          ),
+          const SizedBox(width: 8),
+          Text(
+            value,
+            style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700),
+          ),
+        ],
+      ),
     );
   }
 }
