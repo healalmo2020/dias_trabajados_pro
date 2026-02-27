@@ -73,7 +73,7 @@ class _StatisticsPageState extends State<StatisticsPage> {
                     const Expanded(
                       child: Text(
                         'Estadísticas',
-                        style: TextStyle(color: Colors.white, fontSize: 48, fontWeight: FontWeight.w700),
+                        style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w700),
                       ),
                     ),
                     IconButton(
@@ -215,7 +215,7 @@ class _StatList extends StatelessWidget {
                 backgroundColor: const Color(0xFF5AA8FF),
                 child: Text(
                   item.title.isEmpty ? '?' : item.title[0].toUpperCase(),
-                  style: const TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.w700),
+                  style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w700),
                 ),
               ),
               const SizedBox(width: 14),
@@ -223,15 +223,15 @@ class _StatList extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(item.title, style: const TextStyle(color: Colors.white, fontSize: 21, fontWeight: FontWeight.w600)),
+                    Text(item.title, style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w600)),
                     const SizedBox(height: 2),
-                    Text(item.subtitle, style: const TextStyle(color: Colors.white70, fontSize: 16)),
+                    Text(item.subtitle, style: const TextStyle(color: Colors.white70, fontSize: 14)),
                   ],
                 ),
               ),
               Text(
                 '\$${item.value.toStringAsFixed(2)}',
-                style: const TextStyle(color: Color(0xFF2ED66D), fontSize: 24, fontWeight: FontWeight.w700),
+                style: const TextStyle(color: Color(0xFF2ED66D), fontSize: 19, fontWeight: FontWeight.w700),
               ),
             ],
           ),
@@ -263,7 +263,7 @@ class _TotalView extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               '\$${total.toStringAsFixed(2)}',
-              style: const TextStyle(color: Color(0xFF2ED66D), fontSize: 42, fontWeight: FontWeight.w700),
+              style: const TextStyle(color: Color(0xFF2ED66D), fontSize: 32, fontWeight: FontWeight.w700),
             ),
           ],
         ),

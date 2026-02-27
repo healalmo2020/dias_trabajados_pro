@@ -108,7 +108,7 @@ class _WorkDayListPageState extends State<WorkDayListPage> {
                 'Control de Jornadas',
                 style: TextStyle(
                   color: Colors.white,
-                  fontSize: 42,
+                  fontSize: 22,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -162,7 +162,7 @@ class _WorkDayListPageState extends State<WorkDayListPage> {
                         'Agregar Día Trabajado',
                         style: TextStyle(
                           color: Colors.white,
-                          fontSize: 21,
+                          fontSize: 18,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -175,7 +175,7 @@ class _WorkDayListPageState extends State<WorkDayListPage> {
                 'Actividad Reciente',
                 style: TextStyle(
                   color: Colors.white,
-                  fontSize: 24,
+                  fontSize: 20,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -212,7 +212,7 @@ class _WorkDayListPageState extends State<WorkDayListPage> {
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
                                   color: Colors.white,
-                                  fontSize: 20,
+                                  fontSize: 17,
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
@@ -221,7 +221,7 @@ class _WorkDayListPageState extends State<WorkDayListPage> {
                                 '${_formatDate(work.date)} • ${_typeLabel(work.type)}',
                                 style: const TextStyle(
                                   color: Colors.white70,
-                                  fontSize: 16,
+                                  fontSize: 14,
                                 ),
                               ),
                             ],
@@ -232,7 +232,7 @@ class _WorkDayListPageState extends State<WorkDayListPage> {
                           _formatMoney(work.amount),
                           style: const TextStyle(
                             color: Color(0xFF2ED66D),
-                            fontSize: 22,
+                            fontSize: 18,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
@@ -278,7 +278,7 @@ class _SummaryCard extends StatelessWidget {
             value,
             style: const TextStyle(
               color: Colors.white,
-              fontSize: 24,
+              fontSize: 20,
               fontWeight: FontWeight.w700,
             ),
           ),
@@ -287,7 +287,7 @@ class _SummaryCard extends StatelessWidget {
             label,
             style: const TextStyle(
               color: Colors.white70,
-              fontSize: 16,
+              fontSize: 14,
               fontWeight: FontWeight.w500,
             ),
           ),

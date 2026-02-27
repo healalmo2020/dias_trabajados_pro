@@ -186,7 +186,7 @@ class _AddWorkDayPageState extends State<AddWorkDayPage> {
             children: [
               const Text(
                 'Control de Jornadas',
-                style: TextStyle(color: Colors.white, fontSize: 50, fontWeight: FontWeight.w700),
+                style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: 10),
               const Divider(color: Color(0xFF262A4E), height: 1),
@@ -207,7 +207,7 @@ class _AddWorkDayPageState extends State<AddWorkDayPage> {
               const SizedBox(height: 18),
               const Text(
                 'Tipo de Trabajo',
-                style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w700),
+                style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: 10),
               Row(
@@ -241,7 +241,7 @@ class _AddWorkDayPageState extends State<AddWorkDayPage> {
                   children: [
                     const Text(
                       'Opciones Avanzadas',
-                      style: TextStyle(color: Colors.white70, fontSize: 20, fontWeight: FontWeight.w500),
+                      style: TextStyle(color: Colors.white70, fontSize: 17, fontWeight: FontWeight.w500),
                     ),
                     const SizedBox(width: 8),
                     Icon(
@@ -280,7 +280,7 @@ class _AddWorkDayPageState extends State<AddWorkDayPage> {
                             children: const [
                               Icon(Icons.construction, color: Colors.white, size: 32),
                               SizedBox(width: 14),
-                              Text('Producción', style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w500)),
+                              Text('Producción', style: TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w500)),
                             ],
                           ),
                         ),
@@ -288,7 +288,7 @@ class _AddWorkDayPageState extends State<AddWorkDayPage> {
                       const SizedBox(height: 18),
                       const Text(
                         'Tipo de Jornada',
-                        style: TextStyle(color: Colors.white70, fontSize: 20, fontWeight: FontWeight.w500),
+                        style: TextStyle(color: Colors.white70, fontSize: 17, fontWeight: FontWeight.w500),
                       ),
                       const SizedBox(height: 10),
                       Row(
@@ -364,7 +364,7 @@ class _AddWorkDayPageState extends State<AddWorkDayPage> {
                           (route) => false,
                         );
                       },
-                      child: const Text('Cancelar', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600)),
+                      child: const Text('Cancelar', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -379,7 +379,7 @@ class _AddWorkDayPageState extends State<AddWorkDayPage> {
                       ),
                       onPressed: _save,
                       icon: const Icon(Icons.check, size: 26),
-                      label: const Text('Guardar', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
+                      label: const Text('Guardar', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
                     ),
                   ),
                 ],
@@ -426,7 +426,7 @@ class _TopPickerTile extends StatelessWidget {
                     value,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w500),
+                    style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w500),
                   ),
                 ],
               ),
@@ -471,7 +471,7 @@ class _WorkTypeCard extends StatelessWidget {
             const SizedBox(height: 10),
             Text(title, style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w600)),
             const SizedBox(height: 2),
-            Text(amount, style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w700)),
+            Text(amount, style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w700)),
           ],
         ),
       ),
@@ -500,7 +500,7 @@ class _HalfDayButton extends StatelessWidget {
         child: Center(
           child: Text(
             text,
-            style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w600),
+            style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w600),
           ),
         ),
       ),

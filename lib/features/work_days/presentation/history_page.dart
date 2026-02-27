@@ -88,7 +88,7 @@ class _WorkDayHistoryPageState extends State<WorkDayHistoryPage> {
                 alignment: Alignment.centerLeft,
                 child: Text(
                   'Historial de Trabajo',
-                  style: TextStyle(color: Colors.white, fontSize: 47, fontWeight: FontWeight.w700),
+                  style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w700),
                 ),
               ),
             ),
@@ -136,7 +136,7 @@ class _WorkDayHistoryPageState extends State<WorkDayHistoryPage> {
                                   backgroundColor: const Color(0xFF5AA8FF),
                                   child: Text(
                                     contactName.isEmpty ? '?' : contactName[0].toUpperCase(),
-                                    style: const TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.w700),
+                                    style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w700),
                                   ),
                                 ),
                                 const SizedBox(width: 12),
@@ -145,12 +145,12 @@ class _WorkDayHistoryPageState extends State<WorkDayHistoryPage> {
                                     contactName,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w600),
+                                    style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w600),
                                   ),
                                 ),
                                 Text(
                                   '\$${total.toStringAsFixed(2)}',
-                                  style: const TextStyle(color: Color(0xFF2ED66D), fontSize: 22, fontWeight: FontWeight.w700),
+                                  style: const TextStyle(color: Color(0xFF2ED66D), fontSize: 19, fontWeight: FontWeight.w700),
                                 ),
                               ],
                             ),
@@ -241,19 +241,19 @@ class _HistoryWorkCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   _formatDate(work.date),
-                  style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w500),
+                  style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w500),
                 ),
               ),
               Text(
                 '\$${work.amount.toStringAsFixed(2)}',
-                style: const TextStyle(color: Color(0xFF2ED66D), fontSize: 21, fontWeight: FontWeight.w700),
+                style: const TextStyle(color: Color(0xFF2ED66D), fontSize: 18, fontWeight: FontWeight.w700),
               )
             ],
           ),
           const SizedBox(height: 2),
           Text(
             _workTypeLabel(work.type),
-            style: const TextStyle(color: Colors.white70, fontSize: 18),
+            style: const TextStyle(color: Colors.white70, fontSize: 16),
           ),
           const SizedBox(height: 6),
           Row(

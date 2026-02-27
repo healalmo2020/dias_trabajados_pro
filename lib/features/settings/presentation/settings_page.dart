@@ -86,7 +86,7 @@ class _SettingsPageState extends State<SettingsPage> {
           children: [
             const Text(
               'Ajustes',
-              style: TextStyle(color: Colors.white, fontSize: 50, fontWeight: FontWeight.w700),
+              style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 10),
             const Divider(color: Color(0xFF262A4E), height: 1),
@@ -123,13 +123,13 @@ class _SettingsPageState extends State<SettingsPage> {
                 children: [
                   ListTile(
                     leading: const Icon(Icons.people, color: Color(0xFF5AA8FF), size: 34),
-                    title: Text('$_contactsCount', style: const TextStyle(color: Colors.white, fontSize: 38, fontWeight: FontWeight.w700)),
+                    title: Text('$_contactsCount', style: const TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.w700)),
                     subtitle: const Text('Clientes Frecuentes', style: TextStyle(color: Colors.white70, fontSize: 17)),
                   ),
                   const Divider(color: Color(0xFF2B2D50), height: 1),
                   ListTile(
                     leading: const Icon(Icons.calendar_month, color: Color(0xFF2ED66D), size: 34),
-                    title: Text('$_daysCount', style: const TextStyle(color: Colors.white, fontSize: 38, fontWeight: FontWeight.w700)),
+                    title: Text('$_daysCount', style: const TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.w700)),
                     subtitle: const Text('Días Trabajados', style: TextStyle(color: Colors.white70, fontSize: 17)),
                   ),
                 ],
@@ -140,7 +140,7 @@ class _SettingsPageState extends State<SettingsPage> {
               child: const ListTile(
                 leading: Icon(Icons.info_outline, color: Colors.white70, size: 34),
                 title: Text('Versión', style: TextStyle(color: Colors.white70, fontSize: 16)),
-                subtitle: Text('1.0.0', style: TextStyle(color: Colors.white, fontSize: 36, fontWeight: FontWeight.w700)),
+                subtitle: Text('1.0.0', style: TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.w700)),
               ),
             ),
             const SizedBox(height: 16),
@@ -156,7 +156,7 @@ class _SettingsPageState extends State<SettingsPage> {
               ),
               onPressed: _clearAllData,
               icon: const Icon(Icons.delete_outline, size: 30),
-              label: const Text('Clear All Data', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
+              label: const Text('Clear All Data', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700)),
             )
           ],
         ),
@@ -214,7 +214,7 @@ class _LanguageTile extends StatelessWidget {
                 label,
                 style: TextStyle(
                   color: selected ? const Color(0xFF5AA8FF) : Colors.white,
-                  fontSize: 23,
+                  fontSize: 20,
                   fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                 ),
               ),
