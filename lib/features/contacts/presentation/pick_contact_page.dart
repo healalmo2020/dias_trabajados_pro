@@ -132,18 +132,6 @@ class _PickContactPageState extends State<PickContactPage> {
                                         icon: const Icon(Icons.delete_outline, color: Color(0xFFFF4A4A)),
                                         tooltip: context.tr('deleteContact'),
                                         onPressed: () async {
-                                          final confirm = await showDialog<bool>(
-                                            context: context,
-                                            builder: (ctx) => AlertDialog(
-                                              title: Text(context.tr('deleteContact')),
-                                              content: Text(context.tr('deleteContactQuestion').replaceAll('{name}', contact.displayName)),
-                                              actions: [
-                                                TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: Text(context.tr('cancel'))),
-                                                TextButton(onPressed: () => Navigator.of(ctx).pop(true), child: Text(context.tr('delete'))),
-                                              ],
-                                            ),
-                                          );
-                                          if (confirm != true) return;
                                           final delDays = await _workRepo.deleteWorkDaysForContact(contact.id);
                                           delDays.fold((l) => null, (r) => null);
                                           final res = await repo.deleteContact(contact.id);
