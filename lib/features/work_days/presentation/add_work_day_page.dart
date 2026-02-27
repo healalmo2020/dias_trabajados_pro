@@ -33,6 +33,7 @@ class _AddWorkDayPageState extends State<AddWorkDayPage> {
   final _contactsRepo = ContactsRepositoryImpl();
   late TextEditingController _amountController;
   bool _showAdvanced = false;
+  bool _showWorkDayType = true;
 
   @override
   void initState() {
@@ -240,44 +241,58 @@ class _AddWorkDayPageState extends State<AddWorkDayPage> {
                 ],
               ),
               const SizedBox(height: 16),
-              const Text(
-                'Tipo de Jornada',
-                style: TextStyle(color: Colors.white70, fontSize: 17, fontWeight: FontWeight.w500),
+              InkWell(
+                onTap: () => setState(() => _showWorkDayType = !_showWorkDayType),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Text(
+                      'Tipo de Jornada',
+                      style: TextStyle(color: Colors.white70, fontSize: 17, fontWeight: FontWeight.w500),
+                    ),
+                    const SizedBox(width: 8),
+                    Icon(
+                      _showWorkDayType ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
+                      color: Colors.white70,
+                    ),
+                  ],
+                ),
               ),
               const SizedBox(height: 10),
-              Row(
-                children: [
-                  Expanded(
-                    child: _HalfDayButton(
-                      text: 'Día Completo',
-                      selected: _type != 'produccion' && !_half,
-                      onTap: () {
-                        if (_type == 'produccion') return;
-                        setState(() {
-                          _half = false;
-                          _updateAmountForTypeAndHalf();
-                          _amountController.text = _amount.toStringAsFixed(0);
-                        });
-                      },
+              if (_showWorkDayType)
+                Row(
+                  children: [
+                    Expanded(
+                      child: _HalfDayButton(
+                        text: 'Día Completo',
+                        selected: _type != 'produccion' && !_half,
+                        onTap: () {
+                          if (_type == 'produccion') return;
+                          setState(() {
+                            _half = false;
+                            _updateAmountForTypeAndHalf();
+                            _amountController.text = _amount.toStringAsFixed(0);
+                          });
+                        },
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: _HalfDayButton(
-                      text: 'Medio Día',
-                      selected: _type != 'produccion' && _half,
-                      onTap: () {
-                        if (_type == 'produccion') return;
-                        setState(() {
-                          _half = true;
-                          _updateAmountForTypeAndHalf();
-                          _amountController.text = _amount.toStringAsFixed(0);
-                        });
-                      },
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: _HalfDayButton(
+                        text: 'Medio Día',
+                        selected: _type != 'produccion' && _half,
+                        onTap: () {
+                          if (_type == 'produccion') return;
+                          setState(() {
+                            _half = true;
+                            _updateAmountForTypeAndHalf();
+                            _amountController.text = _amount.toStringAsFixed(0);
+                          });
+                        },
+                      ),
                     ),
-                  ),
-                ],
-              ),
+                  ],
+                ),
               const SizedBox(height: 18),
               InkWell(
                 onTap: () => setState(() => _showAdvanced = !_showAdvanced),
