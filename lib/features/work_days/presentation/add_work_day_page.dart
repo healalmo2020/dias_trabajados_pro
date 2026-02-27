@@ -239,6 +239,45 @@ class _AddWorkDayPageState extends State<AddWorkDayPage> {
                   ),
                 ],
               ),
+              const SizedBox(height: 16),
+              const Text(
+                'Tipo de Jornada',
+                style: TextStyle(color: Colors.white70, fontSize: 17, fontWeight: FontWeight.w500),
+              ),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Expanded(
+                    child: _HalfDayButton(
+                      text: 'Día Completo',
+                      selected: _type != 'produccion' && !_half,
+                      onTap: () {
+                        if (_type == 'produccion') return;
+                        setState(() {
+                          _half = false;
+                          _updateAmountForTypeAndHalf();
+                          _amountController.text = _amount.toStringAsFixed(0);
+                        });
+                      },
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: _HalfDayButton(
+                      text: 'Medio Día',
+                      selected: _type != 'produccion' && _half,
+                      onTap: () {
+                        if (_type == 'produccion') return;
+                        setState(() {
+                          _half = true;
+                          _updateAmountForTypeAndHalf();
+                          _amountController.text = _amount.toStringAsFixed(0);
+                        });
+                      },
+                    ),
+                  ),
+                ],
+              ),
               const SizedBox(height: 18),
               InkWell(
                 onTap: () => setState(() => _showAdvanced = !_showAdvanced),
@@ -290,44 +329,6 @@ class _AddWorkDayPageState extends State<AddWorkDayPage> {
                             ],
                           ),
                         ),
-                      ),
-                      const SizedBox(height: 18),
-                      const Text(
-                        'Tipo de Jornada',
-                        style: TextStyle(color: Colors.white70, fontSize: 17, fontWeight: FontWeight.w500),
-                      ),
-                      const SizedBox(height: 10),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: _HalfDayButton(
-                              text: 'Día Completo',
-                              selected: !_half,
-                              onTap: () {
-                                setState(() {
-                                  _half = false;
-                                  if (_type != 'produccion') _updateAmountForTypeAndHalf();
-                                  _amountController.text = _amount.toStringAsFixed(0);
-                                });
-                              },
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: _HalfDayButton(
-                              text: 'Medio Día',
-                              selected: _half,
-                              onTap: () {
-                                if (_type == 'produccion') return;
-                                setState(() {
-                                  _half = true;
-                                  _updateAmountForTypeAndHalf();
-                                  _amountController.text = _amount.toStringAsFixed(0);
-                                });
-                              },
-                            ),
-                          ),
-                        ],
                       ),
                       if (_type == 'produccion') ...[
                         const SizedBox(height: 12),
