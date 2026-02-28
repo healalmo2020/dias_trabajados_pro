@@ -10,7 +10,9 @@ import '../../work_days/presentation/history_page.dart';
 import '../../work_days/presentation/work_day_list_page.dart';
 
 class StatisticsPage extends StatefulWidget {
-  const StatisticsPage({super.key});
+  final int initialTabIndex;
+
+  const StatisticsPage({super.key, this.initialTabIndex = 0});
 
   @override
   State<StatisticsPage> createState() => _StatisticsPageState();
@@ -76,6 +78,7 @@ class _StatisticsPageState extends State<StatisticsPage> {
       backgroundColor: const Color(0xFF05071C),
       body: DefaultTabController(
         length: 4,
+        initialIndex: widget.initialTabIndex,
         child: Column(
           children: [
             SafeArea(

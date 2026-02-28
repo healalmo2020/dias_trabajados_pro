@@ -207,6 +207,13 @@ class _WorkDayListPageState extends State<WorkDayListPage> {
                       iconColor: const Color(0xFF5AA8FF),
                       value: _formatMoney(monthTotal),
                       label: context.tr('thisMonth'),
+                      onTap: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => const StatisticsPage(initialTabIndex: 1),
+                          ),
+                        );
+                      },
                     ),
                   ),
                   const SizedBox(width: 12),
