@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/widgets/main_bottom_nav.dart';
 import '../../contacts/data/contacts_repository.dart';
@@ -18,17 +19,44 @@ class StatisticsPage extends StatefulWidget {
   State<StatisticsPage> createState() => _StatisticsPageState();
 }
 
-class _StatisticsPageState extends State<StatisticsPage> {
+class _StatisticsPageState extends State<StatisticsPage> with SingleTickerProviderStateMixin {
   final repo = WorkDaysRepositoryImpl();
   final _contactsRepo = ContactsRepositoryImpl();
+  static const _lastTabKey = 'statistics_last_tab';
 
   List<WorkDayModel> _items = [];
   Map<String, String> _contactNames = {};
+  late TabController _tabController;
 
   @override
   void initState() {
     super.initState();
+    _tabController = TabController(length: 4, vsync: this, initialIndex: widget.initialTabIndex);
+    _tabController.addListener(_persistSelectedTab);
+    _restoreLastTab();
     _load();
+  }
+
+  @override
+  void dispose() {
+    _tabController.removeListener(_persistSelectedTab);
+    _tabController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _restoreLastTab() async {
+    if (widget.initialTabIndex != 0) return;
+    final prefs = await SharedPreferences.getInstance();
+    final saved = prefs.getInt(_lastTabKey);
+    if (saved == null || !mounted) return;
+    if (saved < 0 || saved > 3) return;
+    _tabController.index = saved;
+  }
+
+  Future<void> _persistSelectedTab() async {
+    if (_tabController.indexIsChanging) return;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(_lastTabKey, _tabController.index);
   }
 
   /// Carga jornadas y contactos para calcular agregados estadísticos.
@@ -76,56 +104,54 @@ class _StatisticsPageState extends State<StatisticsPage> {
 
     return Scaffold(
       backgroundColor: const Color(0xFF05071C),
-      body: DefaultTabController(
-        length: 4,
-        initialIndex: widget.initialTabIndex,
-        child: Column(
-          children: [
-            SafeArea(
-              bottom: false,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        context.tr('statistics'),
-                        style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w700),
-                      ),
-                    ),
-                    IconButton(
-                      onPressed: _load,
-                      icon: const Icon(Icons.filter_alt_outlined, color: Colors.white, size: 34),
-                    )
-                  ],
-                ),
-              ),
-            ),
-            const Divider(color: Color(0xFF262A4E), height: 1),
-            TabBar(
-              isScrollable: true,
-              labelColor: Color(0xFF5AA8FF),
-              unselectedLabelColor: Colors.white70,
-              indicatorColor: Color(0xFF5AA8FF),
-              tabs: [
-                Tab(text: context.tr('byClient')),
-                Tab(text: context.tr('byMonth')),
-                Tab(text: context.tr('byYear')),
-                Tab(text: context.tr('totalAccumulated')),
-              ],
-            ),
-            Expanded(
-              child: TabBarView(
+      body: Column(
+        children: [
+          SafeArea(
+            bottom: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+              child: Row(
                 children: [
-                  _StatList(items: byClient),
-                  _StatList(items: byMonth),
-                  _StatList(items: byYear),
-                  _TotalView(total: total),
+                  Expanded(
+                    child: Text(
+                      context.tr('statistics'),
+                      style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w700),
+                    ),
+                  ),
+                  IconButton(
+                    onPressed: _load,
+                    icon: const Icon(Icons.filter_alt_outlined, color: Colors.white, size: 34),
+                  )
                 ],
               ),
-            )
-          ],
-        ),
+            ),
+          ),
+          const Divider(color: Color(0xFF262A4E), height: 1),
+          TabBar(
+            controller: _tabController,
+            isScrollable: true,
+            labelColor: Color(0xFF5AA8FF),
+            unselectedLabelColor: Colors.white70,
+            indicatorColor: Color(0xFF5AA8FF),
+            tabs: [
+              Tab(text: context.tr('byClient')),
+              Tab(text: context.tr('byMonth')),
+              Tab(text: context.tr('byYear')),
+              Tab(text: context.tr('totalAccumulated')),
+            ],
+          ),
+          Expanded(
+            child: TabBarView(
+              controller: _tabController,
+              children: [
+                _StatList(items: byClient),
+                _StatList(items: byMonth),
+                _StatList(items: byYear),
+                _TotalView(total: total),
+              ],
+            ),
+          )
+        ],
       ),
       bottomNavigationBar: MainBottomNav(currentIndex: 1, onTap: _onNavTap),
     );

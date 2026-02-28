@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:uuid/uuid.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/widgets/main_bottom_nav.dart';
 import '../../work_days/data/work_days_repository.dart';
@@ -21,6 +22,7 @@ class WorkDayListPage extends StatefulWidget {
 
 class _WorkDayListPageState extends State<WorkDayListPage> {
   final repo = WorkDaysRepositoryImpl();
+  final _uuid = const Uuid();
   List<WorkDayModel> items = [];
   Map<String, String> _contactNames = {};
   final _contactsRepo = ContactsRepositoryImpl();
@@ -100,14 +102,14 @@ class _WorkDayListPageState extends State<WorkDayListPage> {
     if (!mounted) return;
     if (existsToday) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('El día de hoy ya lo asignaste')),
+        SnackBar(content: Text(context.tr('todayAlreadyAssigned'))),
       );
       return;
     }
 
     if (work.contactId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Este registro no tiene contacto')),
+        SnackBar(content: Text(context.tr('noContactOnRecord'))),
       );
       return;
     }
@@ -115,16 +117,16 @@ class _WorkDayListPageState extends State<WorkDayListPage> {
     final selectedType = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Agregar día de hoy'),
-        content: const Text('¿Es con carro o sin carro?'),
+        title: Text(context.tr('quickAddTodayTitle')),
+        content: Text(context.tr('quickAddTodayQuestion')),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop('sin_carro'),
-            child: const Text('Sin carro'),
+            child: Text(context.tr('withoutCar')),
           ),
           ElevatedButton(
             onPressed: () => Navigator.of(ctx).pop('con_carro'),
-            child: const Text('Con carro'),
+            child: Text(context.tr('withCar')),
           ),
         ],
       ),
@@ -134,13 +136,13 @@ class _WorkDayListPageState extends State<WorkDayListPage> {
 
     final amount = selectedType == 'con_carro' ? 350.0 : 300.0;
     final quickWork = WorkDayModel(
-      id: DateTime.now().microsecondsSinceEpoch.toString(),
+      id: _uuid.v4(),
       contactId: work.contactId,
       date: DateTime.now(),
       type: selectedType,
       amount: amount,
       isHalfDay: false,
-      notes: 'Agregado rápido desde actividad reciente',
+      notes: null,
     );
 
     final res = await repo.addWorkDay(quickWork);
@@ -151,7 +153,7 @@ class _WorkDayListPageState extends State<WorkDayListPage> {
       ),
       (r) async {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Día agregado correctamente')),
+          SnackBar(content: Text(context.tr('quickAddSuccess'))),
         );
         await _load();
       },

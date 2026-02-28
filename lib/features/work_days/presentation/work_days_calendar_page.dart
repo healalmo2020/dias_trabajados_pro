@@ -152,6 +152,24 @@ class _WorkDaysCalendarPageState extends State<WorkDaysCalendarPage> {
                   ],
                 ),
               ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Container(
+                    width: 14,
+                    height: 14,
+                    decoration: const BoxDecoration(
+                      color: Color(0xFF35D475),
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    context.tr('workedDayLegend'),
+                    style: const TextStyle(color: Colors.white70, fontSize: 14),
+                  ),
+                ],
+              ),
             ],
           ),
         ),
