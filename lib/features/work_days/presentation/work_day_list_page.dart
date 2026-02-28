@@ -94,6 +94,69 @@ class _WorkDayListPageState extends State<WorkDayListPage> {
     return '${date.day} ${_months[date.month - 1]} ${date.year}';
   }
 
+  Future<void> _handleRecentDoubleTap(WorkDayModel work) async {
+    final existsToday = await repo.existsWorkDayOnDate(DateTime.now());
+    if (!mounted) return;
+    if (existsToday) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('El día de hoy ya lo asignaste')),
+      );
+      return;
+    }
+
+    if (work.contactId == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Este registro no tiene contacto')),
+      );
+      return;
+    }
+
+    final selectedType = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Agregar día de hoy'),
+        content: const Text('¿Es con carro o sin carro?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop('sin_carro'),
+            child: const Text('Sin carro'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.of(ctx).pop('con_carro'),
+            child: const Text('Con carro'),
+          ),
+        ],
+      ),
+    );
+
+    if (selectedType == null) return;
+
+    final amount = selectedType == 'con_carro' ? 350.0 : 300.0;
+    final quickWork = WorkDayModel(
+      id: DateTime.now().microsecondsSinceEpoch.toString(),
+      contactId: work.contactId,
+      date: DateTime.now(),
+      type: selectedType,
+      amount: amount,
+      isHalfDay: false,
+      notes: 'Agregado rápido desde actividad reciente',
+    );
+
+    final res = await repo.addWorkDay(quickWork);
+    if (!mounted) return;
+    res.fold(
+      (l) => ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.tr('errorSaving'))),
+      ),
+      (r) async {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Día agregado correctamente')),
+        );
+        await _load();
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final now = DateTime.now();
@@ -219,6 +282,7 @@ class _WorkDayListPageState extends State<WorkDayListPage> {
                     margin: const EdgeInsets.only(bottom: 12),
                     child: InkWell(
                       borderRadius: BorderRadius.circular(16),
+                      onDoubleTap: () => _handleRecentDoubleTap(work),
                       onTap: () async {
                         await Navigator.of(context).push(
                           MaterialPageRoute(
