@@ -94,20 +94,6 @@ class _WorkDayListPageState extends State<WorkDayListPage> {
     return '${date.day} ${_months[date.month - 1]} ${date.year}';
   }
 
-  /// Traduce la clave interna del tipo de jornada al texto visible.
-  String _typeLabel(BuildContext context, String type) {
-    switch (type) {
-      case 'con_carro':
-        return context.tr('withCar');
-      case 'sin_carro':
-        return context.tr('withoutCar');
-      case 'produccion':
-        return context.tr('production');
-      default:
-        return type;
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final now = DateTime.now();
@@ -118,6 +104,11 @@ class _WorkDayListPageState extends State<WorkDayListPage> {
     final sortedRecent = [...items]..sort((a, b) => b.date.compareTo(a.date));
     final recentByContact = <WorkDayModel>[];
     final seenContacts = <String>{};
+    final daysCountByContact = <String, int>{};
+    for (final work in items) {
+      final contactKey = work.contactId ?? '__no_contact__';
+      daysCountByContact[contactKey] = (daysCountByContact[contactKey] ?? 0) + 1;
+    }
     for (final work in sortedRecent) {
       final contactKey = work.contactId ?? '__no_contact__';
       if (seenContacts.contains(contactKey)) continue;
@@ -219,6 +210,8 @@ class _WorkDayListPageState extends State<WorkDayListPage> {
                 )
               else
                 ...recentByContact.take(6).map((work) {
+                  final contactKey = work.contactId ?? '__no_contact__';
+                  final daysCount = daysCountByContact[contactKey] ?? 0;
                   final contactName = work.contactId == null
                       ? context.tr('withoutContact')
                       : (_contactNames[work.contactId] ?? context.tr('contact'));
@@ -261,7 +254,7 @@ class _WorkDayListPageState extends State<WorkDayListPage> {
                                   ),
                                   const SizedBox(height: 4),
                                   Text(
-                                    '${_formatDate(work.date)} • ${_typeLabel(context, work.type)}',
+                                    '${_formatDate(work.date)} • $daysCount ${daysCount == 1 ? context.tr('day') : context.tr('days')}',
                                     style: const TextStyle(
                                       color: Colors.white70,
                                       fontSize: 14,

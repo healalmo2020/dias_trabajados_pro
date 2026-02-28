@@ -46,6 +46,8 @@ class _ContactWorkDaysPageState extends State<ContactWorkDaysPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  const BackButton(color: Colors.white),
+                  const SizedBox(height: 10),
                   Text(
                     widget.contactName,
                     style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w700),
@@ -106,7 +108,15 @@ class _ContactWorkDaysPageState extends State<ContactWorkDaysPage> {
       floatingActionButton: FloatingActionButton(
         backgroundColor: const Color(0xFF5AA8FF),
         onPressed: () async {
-          await Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AddWorkDayPage()));
+          await Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (_) => AddWorkDayPage(
+                presetContactId: widget.contactId,
+                presetContactName: widget.contactName,
+                lockContactSelection: true,
+              ),
+            ),
+          );
           await _load();
         },
         child: const Icon(Icons.add, color: Colors.white),

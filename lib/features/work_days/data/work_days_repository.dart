@@ -110,7 +110,7 @@ class WorkDaysRepositoryImpl implements WorkDaysRepository {
   Future<Either<Exception, WorkDayModel?>> getLatestWorkDay() async {
     try {
       final db = await _db.database;
-      final rows = await db.query('work_days', orderBy: 'date DESC', limit: 1);
+      final rows = await db.query('work_days', orderBy: 'rowid DESC', limit: 1);
       if (rows.isEmpty) return Right(null);
       return Right(WorkDayModel.fromMap(rows.first));
     } catch (e) {

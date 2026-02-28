@@ -14,7 +14,17 @@ import '../../contacts/domain/contact_model.dart';
 
 class AddWorkDayPage extends StatefulWidget {
   final WorkDayModel? workDay;
-  const AddWorkDayPage({super.key, this.workDay});
+  final String? presetContactId;
+  final String? presetContactName;
+  final bool lockContactSelection;
+
+  const AddWorkDayPage({
+    super.key,
+    this.workDay,
+    this.presetContactId,
+    this.presetContactName,
+    this.lockContactSelection = false,
+  });
 
   @override
   State<AddWorkDayPage> createState() => _AddWorkDayPageState();
@@ -33,6 +43,7 @@ class _AddWorkDayPageState extends State<AddWorkDayPage> {
   final repo = WorkDaysRepositoryImpl();
   final _contactsRepo = ContactsRepositoryImpl();
   late TextEditingController _amountController;
+  late TextEditingController _detailsController;
   late FocusNode _amountFocusNode;
   bool _showAdvanced = false;
   bool _showWorkDayType = true;
@@ -47,9 +58,15 @@ class _AddWorkDayPageState extends State<AddWorkDayPage> {
       _type = w.type;
       _half = w.isHalfDay;
       _amount = w.amount;
-      
+
       _contactId = w.contactId;
       if (_contactId != null) {
+        _loadContactName(_contactId!);
+      }
+    } else if (widget.lockContactSelection && widget.presetContactId != null) {
+      _contactId = widget.presetContactId;
+      _contactName = widget.presetContactName;
+      if (_contactName == null) {
         _loadContactName(_contactId!);
       }
     } else {
@@ -57,6 +74,7 @@ class _AddWorkDayPageState extends State<AddWorkDayPage> {
       _loadLastContact();
     }
     _amountController = TextEditingController(text: _amount.toStringAsFixed(0));
+    _detailsController = TextEditingController(text: w?.notes ?? '');
     _amountFocusNode = FocusNode();
   }
 
@@ -64,6 +82,7 @@ class _AddWorkDayPageState extends State<AddWorkDayPage> {
   void dispose() {
     _amountFocusNode.dispose();
     _amountController.dispose();
+    _detailsController.dispose();
     super.dispose();
   }
 
@@ -188,7 +207,7 @@ class _AddWorkDayPageState extends State<AddWorkDayPage> {
       type: _type,
       amount: _amount,
       isHalfDay: _half,
-      notes: null,
+      notes: _detailsController.text.trim().isEmpty ? null : _detailsController.text.trim(),
     );
     final exists = await repo.existsWorkDayOnDate(_date, excludeId: _id);
     if (exists) {
@@ -231,9 +250,9 @@ class _AddWorkDayPageState extends State<AddWorkDayPage> {
               const SizedBox(height: 18),
               _TopPickerTile(
                 icon: Icons.person,
-                title: context.tr('selectClient'),
-                value: _contactName ?? context.tr('selectClient'),
-                onTap: _pickContact,
+                title: context.tr('selectContact'),
+                value: _contactName ?? context.tr('selectContact'),
+                onTap: widget.lockContactSelection ? null : _pickContact,
               ),
               const SizedBox(height: 12),
               _TopPickerTile(
@@ -243,90 +262,90 @@ class _AddWorkDayPageState extends State<AddWorkDayPage> {
                 onTap: _pickDate,
               ),
               const SizedBox(height: 18),
-              Text(
-                context.tr('workType'),
-                style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w700),
-              ),
-              const SizedBox(height: 10),
-              Row(
-                children: [
-                  Expanded(
-                    child: _WorkTypeCard(
-                      icon: Icons.directions_car,
-                      title: context.tr('withCar'),
-                      amount: '\$350',
-                      selected: _type == 'con_carro',
-                      enabled: !_showAdvanced,
-                      onTap: () => _setBaseType('con_carro'),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _WorkTypeCard(
-                      icon: Icons.directions_walk,
-                      title: context.tr('withoutCar'),
-                      amount: '\$300',
-                      selected: _type == 'sin_carro',
-                      enabled: !_showAdvanced,
-                      onTap: () => _setBaseType('sin_carro'),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-              InkWell(
-                onTap: () => setState(() => _showWorkDayType = !_showWorkDayType),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const Text(
-                      'Tipo de Jornada',
-                      style: TextStyle(color: Colors.white70, fontSize: 17, fontWeight: FontWeight.w500),
-                    ),
-                    const SizedBox(width: 8),
-                    Icon(
-                      _showWorkDayType ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
-                      color: Colors.white70,
-                    ),
-                  ],
+              if (!_showAdvanced) ...[
+                Text(
+                  context.tr('workType'),
+                  style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w700),
                 ),
-              ),
-              const SizedBox(height: 10),
-              if (_showWorkDayType)
+                const SizedBox(height: 10),
                 Row(
                   children: [
                     Expanded(
-                      child: _HalfDayButton(
-                        text: context.tr('fullDay'),
-                        selected: _type != 'produccion' && !_half,
-                        onTap: () {
-                          if (_type == 'produccion') return;
-                          setState(() {
-                            _half = false;
-                            _updateAmountForTypeAndHalf();
-                            _amountController.text = _amount.toStringAsFixed(0);
-                          });
-                        },
+                      child: _WorkTypeCard(
+                        icon: Icons.directions_car,
+                        title: context.tr('withCar'),
+                        amount: '\$350',
+                        selected: _type == 'con_carro',
+                        onTap: () => _setBaseType('con_carro'),
                       ),
                     ),
-                    const SizedBox(width: 10),
+                    const SizedBox(width: 12),
                     Expanded(
-                      child: _HalfDayButton(
-                        text: context.tr('halfDay'),
-                        selected: _type != 'produccion' && _half,
-                        onTap: () {
-                          if (_type == 'produccion') return;
-                          setState(() {
-                            _half = true;
-                            _updateAmountForTypeAndHalf();
-                            _amountController.text = _amount.toStringAsFixed(0);
-                          });
-                        },
+                      child: _WorkTypeCard(
+                        icon: Icons.directions_walk,
+                        title: context.tr('withoutCar'),
+                        amount: '\$300',
+                        selected: _type == 'sin_carro',
+                        onTap: () => _setBaseType('sin_carro'),
                       ),
                     ),
                   ],
                 ),
-              const SizedBox(height: 18),
+                const SizedBox(height: 16),
+                InkWell(
+                  onTap: () => setState(() => _showWorkDayType = !_showWorkDayType),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Text(
+                        'Tipo de Jornada',
+                        style: TextStyle(color: Colors.white70, fontSize: 17, fontWeight: FontWeight.w500),
+                      ),
+                      const SizedBox(width: 8),
+                      Icon(
+                        _showWorkDayType ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
+                        color: Colors.white70,
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 10),
+                if (_showWorkDayType)
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _HalfDayButton(
+                          text: context.tr('fullDay'),
+                          selected: _type != 'produccion' && !_half,
+                          onTap: () {
+                            if (_type == 'produccion') return;
+                            setState(() {
+                              _half = false;
+                              _updateAmountForTypeAndHalf();
+                              _amountController.text = _amount.toStringAsFixed(0);
+                            });
+                          },
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: _HalfDayButton(
+                          text: context.tr('halfDay'),
+                          selected: _type != 'produccion' && _half,
+                          onTap: () {
+                            if (_type == 'produccion') return;
+                            setState(() {
+                              _half = true;
+                              _updateAmountForTypeAndHalf();
+                              _amountController.text = _amount.toStringAsFixed(0);
+                            });
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
+                const SizedBox(height: 18),
+              ],
               InkWell(
                 onTap: () {
                   setState(() {
@@ -387,6 +406,26 @@ class _AddWorkDayPageState extends State<AddWorkDayPage> {
                         onTap: _focusAndSelectAmount,
                         onSaved: (v) => _amount = double.tryParse(v ?? '') ?? _amount,
                       ),
+                      const SizedBox(height: 12),
+                      TextFormField(
+                        controller: _detailsController,
+                        style: const TextStyle(color: Colors.white),
+                        decoration: InputDecoration(
+                          labelText: context.tr('editedValueDetails'),
+                          hintText: context.tr('editedValueDetailsHint'),
+                          hintStyle: const TextStyle(color: Colors.white54),
+                          labelStyle: const TextStyle(color: Colors.white70),
+                          filled: true,
+                          fillColor: const Color(0xFF10122A),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide.none,
+                          ),
+                        ),
+                        maxLines: 3,
+                        minLines: 2,
+                        textInputAction: TextInputAction.newline,
+                      ),
                     ],
                   ),
                 ),
@@ -442,12 +481,13 @@ class _TopPickerTile extends StatelessWidget {
   final IconData icon;
   final String title;
   final String value;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   const _TopPickerTile({required this.icon, required this.title, required this.value, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
+    final enabled = onTap != null;
     return InkWell(
       borderRadius: BorderRadius.circular(18),
       onTap: onTap,
@@ -476,7 +516,7 @@ class _TopPickerTile extends StatelessWidget {
                 ],
               ),
             ),
-            const Icon(Icons.chevron_right, color: Colors.white54, size: 34),
+            Icon(Icons.chevron_right, color: enabled ? Colors.white54 : Colors.white24, size: 34),
           ],
         ),
       ),
@@ -489,7 +529,6 @@ class _WorkTypeCard extends StatelessWidget {
   final String title;
   final String amount;
   final bool selected;
-  final bool enabled;
   final VoidCallback onTap;
 
   const _WorkTypeCard({
@@ -497,7 +536,6 @@ class _WorkTypeCard extends StatelessWidget {
     required this.title,
     required this.amount,
     required this.selected,
-    this.enabled = true,
     required this.onTap,
   });
 
@@ -505,13 +543,11 @@ class _WorkTypeCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       borderRadius: BorderRadius.circular(18),
-      onTap: enabled ? onTap : null,
+      onTap: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 22, horizontal: 8),
         decoration: BoxDecoration(
-          color: !enabled
-              ? const Color(0xFF121428)
-              : (selected ? const Color(0xFF5AA8FF) : const Color(0xFF171734)),
+          color: selected ? const Color(0xFF5AA8FF) : const Color(0xFF171734),
           borderRadius: BorderRadius.circular(18),
         ),
         child: Column(
