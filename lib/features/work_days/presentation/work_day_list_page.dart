@@ -10,6 +10,7 @@ import '../../contacts/presentation/pick_contact_page.dart';
 import 'add_work_day_page.dart';
 import 'contact_work_days_page.dart';
 import 'history_page.dart';
+import 'work_days_calendar_page.dart';
 
 class WorkDayListPage extends StatefulWidget {
   const WorkDayListPage({super.key});
@@ -215,6 +216,16 @@ class _WorkDayListPageState extends State<WorkDayListPage> {
                       iconColor: const Color(0xFF35D475),
                       value: '${thisMonth.length}',
                       label: context.tr('workedDays'),
+                      onTap: () {
+                        final workedDates = items
+                            .map((e) => DateTime(e.date.year, e.date.month, e.date.day))
+                            .toSet();
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => WorkDaysCalendarPage(workedDates: workedDates),
+                          ),
+                        );
+                      },
                     ),
                   ),
                 ],
@@ -356,44 +367,60 @@ class _SummaryCard extends StatelessWidget {
   final Color iconColor;
   final String value;
   final String label;
+  final VoidCallback? onTap;
 
   const _SummaryCard({
     required this.icon,
     required this.iconColor,
     required this.value,
     required this.label,
+    this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+    final card = Ink(
       decoration: BoxDecoration(
         color: const Color(0xFF171734),
         borderRadius: BorderRadius.circular(20),
       ),
-      child: Column(
-        children: [
-          Icon(icon, color: iconColor, size: 32),
-          const SizedBox(height: 8),
-          Text(
-            value,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 20,
-              fontWeight: FontWeight.w700,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+        child: Column(
+          children: [
+            Icon(icon, color: iconColor, size: 32),
+            const SizedBox(height: 8),
+            Text(
+              value,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 20,
+                fontWeight: FontWeight.w700,
+              ),
             ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            label,
-            style: const TextStyle(
-              color: Colors.white70,
-              fontSize: 14,
-              fontWeight: FontWeight.w500,
+            const SizedBox(height: 4),
+            Text(
+              label,
+              style: const TextStyle(
+                color: Colors.white70,
+                fontSize: 14,
+                fontWeight: FontWeight.w500,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
+      ),
+    );
+
+    if (onTap == null) return card;
+
+    return Material(
+      color: Colors.transparent,
+      borderRadius: BorderRadius.circular(20),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(20),
+        onTap: onTap,
+        child: card,
       ),
     );
   }
