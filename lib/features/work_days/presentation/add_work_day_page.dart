@@ -223,6 +223,10 @@ class _AddWorkDayPageState extends State<AddWorkDayPage> {
     res.fold(
       (l) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.tr('errorSaving')))),
       (r) {
+        if (widget.lockContactSelection) {
+          Navigator.of(context).pop();
+          return;
+        }
         Navigator.of(context).pushAndRemoveUntil(
           MaterialPageRoute(builder: (_) => const WorkDayListPage()),
           (route) => false,
