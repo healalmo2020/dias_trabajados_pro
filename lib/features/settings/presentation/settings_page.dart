@@ -169,6 +169,17 @@ class _SettingsPageState extends State<SettingsPage> {
               ),
             ),
             const SizedBox(height: 16),
+            _SettingsBlock(
+              child: ListTile(
+                leading: const Icon(Icons.person_outline, color: Colors.white70, size: 34),
+                title: Text(context.tr('creator'), style: const TextStyle(color: Colors.white70, fontSize: 16)),
+                subtitle: const Text(
+                  'Henry Alvarado Morales',
+                  style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w700),
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
             Text(context.tr('dangerZone'), style: const TextStyle(color: Color(0xFFFF4A4A), fontSize: 18, fontWeight: FontWeight.w700)),
             const SizedBox(height: 10),
             OutlinedButton.icon(
